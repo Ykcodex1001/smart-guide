@@ -1,0 +1,19 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+# Laravel
+backend/vendor/
+backend/.env
+backend/storage/*.key
+# Python
+__pycache__/
+.venv/
+# Unity
+unity-3d/[Ll]ibrary/
+unity-3d/[Tt]emp/
+unity-3d/[Bb]uild/
+unity-3d/[Ll]ogs/
