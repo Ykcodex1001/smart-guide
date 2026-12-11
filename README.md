@@ -23,8 +23,8 @@ The full technical specification is in [`docs/SPECIFICATION.md`](docs/SPECIFICAT
 
 ## Roadmap
 
-1. Foundation — Flutter app, Laravel API, MySQL, auth and roles, store management *(backend done: see `backend/README.md`; Flutter app next)*
-2. Merchant catalog — products, images, dimensions, prices, 3D model upload, publishing
+1. Foundation — Flutter app, Laravel API, MySQL, auth and roles, store management *(backend done; Flutter app pending)*
+2. Merchant catalog — products, images, dimensions, prices, 3D model upload, publishing *(backend done)*
 3. 3D product scanning — capture, upload, scan jobs, photogrammetry, GLB, approval
 4. Room scanning — capture, dimensions, doors and windows, room geometry
 5. AI furniture selection — budget and dimension filtering, placement, collision checks

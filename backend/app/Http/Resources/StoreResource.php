@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -13,8 +14,8 @@ class StoreResource extends JsonResource
             'id' => $this->id,
             'store_name' => $this->store_name,
             'description' => $this->description,
-            'logo' => $this->logo,
-            'cover_image' => $this->cover_image,
+            'logo' => Media::url($this->logo),
+            'cover_image' => Media::url($this->cover_image),
             'address' => $this->address,
             'wilaya' => $this->wilaya,
             'phone' => $this->phone,

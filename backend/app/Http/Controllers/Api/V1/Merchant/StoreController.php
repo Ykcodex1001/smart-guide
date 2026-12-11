@@ -8,7 +8,7 @@ use App\Http\Resources\StoreResource;
 use App\Models\Store;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Support\Media;
 
 /** The authenticated merchant's own store (one store per merchant). */
 class StoreController extends Controller
@@ -47,10 +47,8 @@ class StoreController extends Controller
 
         foreach (['logo', 'cover_image'] as $field) {
             if ($request->hasFile($field)) {
-                if ($store?->{$field}) {
-                    Storage::disk('public')->delete($store->{$field});
-                }
-                $data[$field] = $request->file($field)->store("stores/{$field}", 'public');
+                Media::delete($store?->{$field});
+                $data[$field] = $request->file($field)->store("stores/{$field}", Media::DISK);
             }
         }
 

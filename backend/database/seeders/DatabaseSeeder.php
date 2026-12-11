@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
                 User::factory()->merchant()->create(['full_name' => 'Demo Merchant', 'phone' => '0500000002', 'email' => 'merchant@example.com']),
                 'owner'
             )->create(['store_name' => 'Meubles Demo', 'wilaya' => 'Alger']);
+
+            $this->call(DemoCatalogSeeder::class);
         }
     }
 }

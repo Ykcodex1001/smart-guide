@@ -36,6 +36,41 @@ class Product extends Model
         return $query->where('is_published', true);
     }
 
+    /**
+     * Reasons the product cannot be published yet (empty when it can).
+     * A product needs an approved 3D model, at least one image and an active store.
+     *
+     * @return list<string>
+     */
+    public function publishBlockers(): array
+    {
+        $blockers = [];
+
+        if (! $this->model_3d_url || $this->scan_status !== 'approved') {
+            $blockers[] = 'model_3d';
+        }
+        if (! $this->images()->exists()) {
+            $blockers[] = 'images';
+        }
+        if (! $this->store->is_active) {
+            $blockers[] = 'store_inactive';
+        }
+
+        return $blockers;
+    }
+
+    public function isUsedInDesigns(): bool
+    {
+        return DesignProduct::where('product_id', $this->id)->exists()
+            || InquiryItem::where('product_id', $this->id)->exists();
+    }
+
+    /** Use the first image as thumbnail (or clear it when there are none). */
+    public function refreshThumbnail(): void
+    {
+        $this->update(['thumbnail_url' => $this->images()->value('url')]);
+    }
+
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
