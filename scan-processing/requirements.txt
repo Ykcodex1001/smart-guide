@@ -1,2 +1,8 @@
+# Capture validation
 opencv-python-headless>=4.8
 numpy>=1.24
+# Automatic reconstruction (experimental, CPU only)
+pycolmap>=3.11
+trimesh>=4.0
+fast-simplification>=0.1
+scipy>=1.10
