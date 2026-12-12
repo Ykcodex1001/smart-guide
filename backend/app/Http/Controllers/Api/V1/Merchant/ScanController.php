@@ -1,0 +1,143 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1\Merchant;
+
+use App\Http\Controllers\Api\V1\Merchant\Concerns\OwnsProducts;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\MerchantProductResource;
+use App\Http\Resources\ScanJobResource;
+use App\Jobs\FinishScan;
+use App\Jobs\ProcessScan;
+use App\Models\ScanJob;
+use App\Services\KiriEngine;
+use App\Support\Media;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+
+/**
+ * Product digitization: the merchant films or photographs the product, the
+ * platform reconstructs a 3D model, calibrates it to the product's real
+ * dimensions, and the merchant approves it.
+ */
+class ScanController extends Controller
+{
+    use OwnsProducts;
+
+    public const CORRECTIONS = ['flip', 'turn', 'tip_forward', 'tip_side', 'front_back'];
+
+    public function store(Request $request, int $product, KiriEngine $kiri): JsonResponse
+    {
+        $product = $this->ownProduct($request, $product);
+        $data = $request->validate([
+            'method' => ['required', Rule::in(['photos', 'video'])],
+            'photos' => ['required_if:method,photos', 'array', 'min:'.KiriEngine::MIN_IMAGES, 'max:'.KiriEngine::MAX_IMAGES],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+            'video' => ['required_if:method,video', 'file', 'mimetypes:video/mp4,video/quicktime,video/x-m4v,video/webm', 'max:512000'],
+        ]);
+
+        abort_if($product->scanJobs()->whereIn('status', ScanJob::ACTIVE)->exists(), 409, __('api.scan.already_running'));
+
+        $provider = config('services.scan.provider');
+        if ($provider === 'kiri' && ! $kiri->configured()) {
+            $provider = 'local';
+        }
+
+        $scan = $product->scanJobs()->create([
+            'method' => $data['method'],
+            'provider' => $provider,
+            'work_dir' => "scans/{$product->id}/".Str::uuid(),
+        ]);
+
+        $files = $data['method'] === 'video' ? [$request->file('video')] : $request->file('photos');
+        foreach (array_values($files) as $i => $file) {
+            $file->storeAs($scan->work_dir.'/uploads', sprintf('%04d.%s', $i, $file->extension()), 'local');
+        }
+
+        $product->syncScanStatus();
+        ProcessScan::dispatch($scan);
+
+        return (new ScanJobResource($scan->fresh()))->response()->setStatusCode(202);
+    }
+
+    public function index(Request $request, int $product): AnonymousResourceCollection
+    {
+        return ScanJobResource::collection($this->ownProduct($request, $product)->scanJobs()->latest('id')->get());
+    }
+
+    /** GET /merchant/scans/{id}/status */
+    public function show(Request $request, int $scan): ScanJobResource
+    {
+        return new ScanJobResource($this->ownScan($request, $scan));
+    }
+
+    /** Re-orient the preview (e.g. upside down, front facing backwards). */
+    public function adjust(Request $request, int $scan): JsonResponse
+    {
+        $scan = $this->ownScan($request, $scan);
+        abort_unless($scan->status === 'review', 409, __('api.scan.not_in_review'));
+        $data = $request->validate([
+            'corrections' => ['present', 'array', 'max:6'],
+            'corrections.*' => [Rule::in(self::CORRECTIONS)],
+        ]);
+
+        $scan->update(['corrections' => $data['corrections'], 'status' => 'finishing']);
+        FinishScan::dispatch($scan);
+
+        return (new ScanJobResource($scan->fresh()))->response()->setStatusCode(202);
+    }
+
+    /** Use the scanned model as the product's 3D model. */
+    public function approve(Request $request, int $scan): MerchantProductResource
+    {
+        $scan = $this->ownScan($request, $scan);
+        abort_unless($scan->status === 'review', 409, __('api.scan.not_in_review'));
+        $calibration = $scan->result_report['calibration'] ?? [];
+        if (! ($calibration['within_tolerance'] ?? false)) {
+            abort(response()->json([
+                'message' => __('api.scan.wrong_size'),
+                'calibration' => $calibration,
+            ], 422));
+        }
+
+        $product = $scan->product;
+        $model = "products/{$product->id}/models/scan-{$scan->id}.glb";
+        Storage::disk(Media::DISK)->copy($scan->preview_model_path, $model);
+        $old = $product->model_3d_url;
+
+        $scan->update(['status' => 'approved']);
+        $product->update(['model_3d_url' => $model, 'scan_status' => 'approved']);
+        if ($old !== $model) {
+            Media::delete($old);
+        }
+        Media::delete($scan->preview_model_path);
+        $scan->update(['preview_model_path' => null]);
+        File::deleteDirectory($scan->path()); // raw photos are no longer needed
+
+        return new MerchantProductResource($product->fresh(['category', 'store', 'images', 'variants']));
+    }
+
+    public function reject(Request $request, int $scan): ScanJobResource
+    {
+        $scan = $this->ownScan($request, $scan);
+        abort_unless($scan->status === 'review', 409, __('api.scan.not_in_review'));
+
+        Media::delete($scan->preview_model_path);
+        File::deleteDirectory($scan->path());
+        $scan->update(['status' => 'rejected', 'preview_model_path' => null]);
+        $scan->product->syncScanStatus();
+
+        return new ScanJobResource($scan);
+    }
+
+    private function ownScan(Request $request, int $id): ScanJob
+    {
+        return ScanJob::whereKey($id)
+            ->whereHas('product', fn ($q) => $q->where('store_id', $this->ownStore($request)->id))
+            ->firstOrFail();
+    }
+}

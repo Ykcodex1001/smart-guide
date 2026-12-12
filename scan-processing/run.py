@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Prepare a product scan and, optionally, reconstruct it automatically.
+"""Product scan tools (JSON report on stdout).
 
-    python3 run.py --out <work_dir> [--reconstruct --dims L W H] <photo-or-video> [more files...]
-
-Writes the validated images to <work_dir>/images and prints a JSON report.
-With --reconstruct (experimental), also builds <work_dir>/product.glb,
-calibrated to the product's dimensions in cm.
+  prepare   validate photos / extract video frames into <out>/images
+            run.py prepare --out <work_dir> <photo-or-video> [...]
+  finish    orient + calibrate a reconstructed GLB to the product's size
+            run.py finish --src in.glb --dst out.glb --dims L W H [--correct flip turn ...]
+  local     experimental CPU photogrammetry from <work_dir>/images
+            run.py local --out <work_dir> --dims L W H
 """
 
 import argparse
@@ -15,53 +16,59 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from scanpipe.prepare import prepare  # noqa: E402
+
+def cmd_prepare(args) -> dict:
+    from scanpipe.prepare import prepare
+
+    return prepare(args.inputs, args.out)
 
 
-def reconstruct_product(work: Path, dims: list[float]) -> dict:
+def cmd_finish(args) -> dict:
+    from scanpipe.finish_glb import finish
+
+    return {"ok": True, **finish(args.src, args.dst, tuple(args.dims), args.correct)}
+
+
+def cmd_local(args) -> dict:
+    from scanpipe.postprocess import finish
+    from scanpipe.reconstruct import ReconstructionError, reconstruct
+
     try:
-        from scanpipe.postprocess import finish
-        from scanpipe.reconstruct import ReconstructionError, reconstruct
-    except ImportError as exc:  # pycolmap / trimesh not installed
-        return {"ran": False, "reason": "dependencies_missing", "detail": str(exc)}
-    try:
-        result = reconstruct(work / "images", work / "recon")
-        out = finish(result["mesh"], result["floor_normal"], result["floor_offset"], tuple(dims), work / "product.glb")
+        result = reconstruct(args.out / "images", args.out / "recon")
+        out = finish(result["mesh"], result["floor_normal"], result["floor_offset"], tuple(args.dims), args.out / "product.glb")
     except ReconstructionError as exc:
-        return {"ran": True, "ok": False, "reason": str(exc)}
-    return {
-        "ran": True,
-        "ok": out["calibration"]["within_tolerance"],
-        "reason": None if out["calibration"]["within_tolerance"] else "dimension_mismatch",
-        "registered_images": result["registered_images"],
-        **out,
-    }
+        return {"ok": False, "error": str(exc)}
+    return {"ok": out["calibration"]["within_tolerance"], **out}
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--reconstruct", action="store_true", help="build a GLB automatically (experimental)")
-    parser.add_argument("--dims", nargs=3, type=float, metavar=("L", "W", "H"), help="product dimensions in cm")
-    parser.add_argument("inputs", nargs="+", type=Path)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("prepare")
+    p.add_argument("--out", required=True, type=Path)
+    p.add_argument("inputs", nargs="+", type=Path)
+    p.set_defaults(func=cmd_prepare)
+
+    f = sub.add_parser("finish")
+    f.add_argument("--src", required=True, type=Path)
+    f.add_argument("--dst", required=True, type=Path)
+    f.add_argument("--dims", required=True, nargs=3, type=float, metavar=("L", "W", "H"))
+    f.add_argument("--correct", nargs="*", default=[])
+    f.set_defaults(func=cmd_finish)
+
+    lo = sub.add_parser("local")
+    lo.add_argument("--out", required=True, type=Path)
+    lo.add_argument("--dims", required=True, nargs=3, type=float, metavar=("L", "W", "H"))
+    lo.set_defaults(func=cmd_local)
+
     args = parser.parse_args()
-
     try:
-        report = prepare(args.inputs, args.out)
-    except ValueError as exc:
-        json.dump({"ok": False, "error": str(exc)}, sys.stdout)
-        return 2
-
-    if not args.reconstruct:
-        report["reconstruction"] = {"ran": False, "reason": "not_requested"}
-    elif not report["ok"]:
-        report["reconstruction"] = {"ran": False, "reason": "capture_insufficient"}
-    elif not args.dims:
-        report["reconstruction"] = {"ran": False, "reason": "dims_required"}
-    else:
-        report["reconstruction"] = reconstruct_product(args.out, args.dims)
-    json.dump(report, sys.stdout, default=str)
-    return 0
+        result = args.func(args)
+    except (ValueError, OSError) as exc:
+        result = {"ok": False, "error": str(exc)}
+    json.dump(result, sys.stdout, default=str)
+    return 0 if result.get("ok", True) else 1
 
 
 if __name__ == "__main__":

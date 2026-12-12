@@ -42,4 +42,21 @@ return [
         'timeout' => (int) env('AI_ENGINE_TIMEOUT', 30),
     ],
 
+    'scan' => [
+        // kiri: KIRI Engine cloud photogrammetry (needs KIRI_API_KEY); local: experimental CPU pipeline.
+        'provider' => env('SCAN_PROVIDER', env('KIRI_API_KEY') ? 'kiri' : 'local'),
+        'python' => env('SCAN_PYTHON', base_path('../scan-processing/.venv/bin/python')),
+        'script' => env('SCAN_SCRIPT', base_path('../scan-processing/run.py')),
+        'timeout' => (int) env('SCAN_TIMEOUT', 3600),
+        'poll_seconds' => (int) env('SCAN_POLL_SECONDS', 30),
+        'max_polls' => (int) env('SCAN_MAX_POLLS', 480),
+    ],
+
+    'kiri' => [
+        'key' => env('KIRI_API_KEY'),
+        'base_url' => env('KIRI_BASE_URL', 'https://api.kiriengine.app/api'),
+        'model_quality' => (int) env('KIRI_MODEL_QUALITY', 1),     // 0 high, 1 medium, 2 low, 3 ultra
+        'texture_quality' => (int) env('KIRI_TEXTURE_QUALITY', 1), // 0 4K, 1 2K, 2 1K, 3 8K
+    ],
+
 ];

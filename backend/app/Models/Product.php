@@ -83,6 +83,29 @@ class Product extends Model
         return round((float) $this->price + (float) ($variant?->price_adjustment ?? 0), 2);
     }
 
+    /**
+     * Mirror the latest scan on the product. A product that already has an
+     * approved model keeps it (and stays publishable) while a new scan runs.
+     */
+    public function syncScanStatus(): void
+    {
+        $latest = $this->scanJobs()->latest('id')->first();
+        if ($this->model_3d_url && $this->scan_status === 'approved' && $latest?->status !== 'approved') {
+            return;
+        }
+        $map = [
+            'uploaded' => 'uploaded', 'validating' => 'processing', 'reconstructing' => 'processing',
+            'finishing' => 'processing', 'review' => 'review', 'approved' => 'approved',
+            'capture_rejected' => 'failed', 'failed' => 'failed', 'rejected' => 'none',
+        ];
+        $this->update(['scan_status' => $latest ? $map[$latest->status] : 'none']);
+    }
+
+    public function scanJobs(): HasMany
+    {
+        return $this->hasMany(ScanJob::class);
+    }
+
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);

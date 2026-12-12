@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DesignController;
 use App\Http\Controllers\Api\V1\DesignItemController;
 use App\Http\Controllers\Api\V1\InquiryController;
+use App\Http\Controllers\Api\V1\KiriWebhookController;
+use App\Http\Controllers\Api\V1\Merchant\ScanController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\Merchant\ProductController as MerchantProductController;
@@ -27,6 +29,9 @@ Route::prefix('v1')->group(function () {
             Route::get('me', [AuthController::class, 'me']);
         });
     });
+
+    // KIRI Engine status callbacks (hint only, see the controller).
+    Route::post('webhooks/kiri', KiriWebhookController::class)->middleware('throttle:60,1');
 
     // Public catalog
     Route::get('stores', [StoreController::class, 'index']);
@@ -73,6 +78,13 @@ Route::prefix('v1')->group(function () {
 
         Route::get('products', [MerchantProductController::class, 'index']);
         Route::post('products', [MerchantProductController::class, 'store']);
+
+        Route::whereNumber('scan')->prefix('scans/{scan}')->group(function () {
+            Route::get('status', [ScanController::class, 'show']);
+            Route::post('adjust', [ScanController::class, 'adjust']);
+            Route::post('approve', [ScanController::class, 'approve']);
+            Route::post('reject', [ScanController::class, 'reject']);
+        });
         Route::whereNumber(['product', 'image', 'variant'])->prefix('products/{product}')->group(function () {
             Route::get('/', [MerchantProductController::class, 'show']);
             Route::put('/', [MerchantProductController::class, 'update']);
@@ -82,6 +94,9 @@ Route::prefix('v1')->group(function () {
             Route::delete('images/{image}', [ProductMediaController::class, 'destroyImage']);
             Route::post('publish', [ProductMediaController::class, 'publish']);
             Route::post('unpublish', [ProductMediaController::class, 'unpublish']);
+
+            Route::post('scan', [ScanController::class, 'store']);
+            Route::get('scans', [ScanController::class, 'index']);
 
             Route::post('variants', [VariantController::class, 'store']);
             Route::put('variants/{variant}', [VariantController::class, 'update']);

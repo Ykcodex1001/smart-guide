@@ -96,21 +96,20 @@ def _intrinsics(camera) -> np.ndarray:
 
 
 def _choose_partner(i: int, poses: list, centers: np.ndarray, dirs: np.ndarray) -> int | None:
-    """Neighbour with a 6-30 degree baseline angle, to the right of the reference camera."""
-    R, t = poses[i]
+    """Neighbour with a 5-25 degree angle and a mostly horizontal baseline (either side)."""
+    R, _ = poses[i]
     best, best_score = None, np.inf
     depth_ref = np.median(np.linalg.norm(centers - centers[i], axis=1)) or 1.0
     for j in range(len(poses)):
         if j == i:
             continue
-        cosang = float(np.clip(dirs[i] @ dirs[j], -1, 1))
-        ang = np.degrees(np.arccos(cosang))
-        if not 6 <= ang <= 30:
+        ang = np.degrees(np.arccos(float(np.clip(dirs[i] @ dirs[j], -1, 1))))
+        if not 5 <= ang <= 25:
             continue
-        baseline_cam = R @ (centers[j] - centers[i])  # partner position in the reference camera frame
-        if baseline_cam[0] <= 0 or abs(baseline_cam[1]) > 0.5 * abs(baseline_cam[0]):
-            continue  # need a mostly horizontal baseline towards +x
-        score = abs(ang - 15) + 10 * abs(baseline_cam[1]) / depth_ref
+        baseline_cam = R @ (centers[j] - centers[i])
+        if abs(baseline_cam[1]) > 0.5 * abs(baseline_cam[0]):
+            continue  # SGBM needs a mostly horizontal baseline
+        score = abs(ang - 12) + 10 * abs(baseline_cam[1]) / depth_ref
         if score < best_score:
             best, best_score = j, score
     return best
@@ -153,22 +152,30 @@ def compute_depth_maps(dense: Path) -> int:
 
 
 def _pair_depth(img_i, img_j, K, pose_i, pose_j, sparse: np.ndarray) -> np.ndarray | None:
+    """Depth map for image i from a stereo pair with image j (j on either side)."""
+    Ri, ti = pose_i
+    Rj, tj = pose_j
+    centre_i, centre_j = -Ri.T @ ti, -Rj.T @ tj
+    if (Ri @ (centre_j - centre_i))[0] < 0:
+        # Partner is on the left: match with it as the left image.
+        left, right, (Rl, tl), (Rr, tr) = img_j, img_i, pose_j, pose_i
+    else:
+        left, right, (Rl, tl), (Rr, tr) = img_i, img_j, pose_i, pose_j
+
     h, w = img_i.shape[:2]
     s = STEREO_SCALE
     small = (int(w * s), int(h * s))
     Ks = K.copy()
     Ks[:2] *= s
-    a = cv2.resize(img_i, small, interpolation=cv2.INTER_AREA)
-    b = cv2.resize(img_j, small, interpolation=cv2.INTER_AREA)
+    a = cv2.resize(left, small, interpolation=cv2.INTER_AREA)
+    b = cv2.resize(right, small, interpolation=cv2.INTER_AREA)
 
-    Ri, ti = pose_i
-    Rj, tj = pose_j
-    R_rel = Rj @ Ri.T
-    T_rel = tj - R_rel @ ti
+    R_rel = Rr @ Rl.T
+    T_rel = tr - R_rel @ tl
     zero = np.zeros(5)
     R1, R2, P1, P2, Q, _, _ = cv2.stereoRectify(Ks, zero, Ks, zero, small, R_rel, T_rel.reshape(3, 1), flags=cv2.CALIB_ZERO_DISPARITY, alpha=0)
     if abs(P2[1, 3]) > abs(P2[0, 3]):
-        return None  # vertical rectification: SGBM needs horizontal disparity
+        return None
     m1 = cv2.initUndistortRectifyMap(Ks, zero, R1, P1, small, cv2.CV_32FC1)
     m2 = cv2.initUndistortRectifyMap(Ks, zero, R2, P2, small, cv2.CV_32FC1)
     ra = cv2.remap(a, *m1, cv2.INTER_LINEAR)
@@ -177,8 +184,7 @@ def _pair_depth(img_i, img_j, K, pose_i, pose_j, sparse: np.ndarray) -> np.ndarr
     # Disparity search range from the sparse points this photo sees.
     if len(sparse) < 20:
         return None
-    rect = (sparse @ Ri.T + ti) @ R1.T
-    rect_h = np.hstack([rect, np.ones((len(rect), 1))])
+    rect_h = np.hstack([(sparse @ Rl.T + tl) @ R1.T, np.ones((len(sparse), 1))])
     p1 = rect_h @ P1.T
     p2 = rect_h @ P2.T
     disparities = p1[:, 0] / p1[:, 2] - p2[:, 0] / p2[:, 2]
@@ -202,14 +208,14 @@ def _pair_depth(img_i, img_j, K, pose_i, pose_j, sparse: np.ndarray) -> np.ndarr
     if valid.mean() < 0.02:
         return None
 
-    pts = cv2.reprojectImageTo3D(disp, Q)[valid]  # in rectified camera-1 frame
-    pts_cam = pts @ R1  # R1^T applied: back to the original reference camera frame
-    z = pts_cam[:, 2]
+    pts = cv2.reprojectImageTo3D(disp, Q)[valid]      # rectified left-camera frame
+    world = (pts @ R1 - tl) @ Rl                       # -> left camera -> world
+    cam_i = world @ Ri.T + ti                          # -> reference camera
+    z = cam_i[:, 2]
     keep = z > 0
-    pts_cam, z = pts_cam[keep], z[keep]
+    cam_i, z = cam_i[keep], z[keep]
 
-    # Project into the full-resolution reference image with a z-buffer.
-    uv = (pts_cam @ K.T)
+    uv = cam_i @ K.T
     u = np.round(uv[:, 0] / uv[:, 2]).astype(int)
     v = np.round(uv[:, 1] / uv[:, 2]).astype(int)
     inside = (u >= 0) & (u < w) & (v >= 0) & (v < h)
@@ -217,11 +223,8 @@ def _pair_depth(img_i, img_j, K, pose_i, pose_j, sparse: np.ndarray) -> np.ndarr
     depth = np.zeros((h, w), np.float32)
     order = np.argsort(-z)  # far first, near overwrites
     depth[v[order], u[order]] = z[order]
-    # Fill the gaps left by upsampling from the half-resolution disparity.
-    kernel = np.ones((3, 3), np.uint8)
-    filled = cv2.morphologyEx(depth, cv2.MORPH_CLOSE, kernel)
-    depth = np.where(depth > 0, depth, filled)
-    return depth
+    filled = cv2.morphologyEx(depth, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+    return np.where(depth > 0, depth, filled)
 
 
 def _filter_disparity(disp: np.ndarray, left: np.ndarray, right: np.ndarray, sgbm, min_disp: int, block: int) -> np.ndarray:
@@ -251,7 +254,7 @@ def _filter_disparity(disp: np.ndarray, left: np.ndarray, right: np.ndarray, sgb
     # Discontinuities: large disparity range within a small window.
     d = np.where(consistent, disp, np.nan)
     filled = np.where(consistent, disp, 0).astype(np.float32)
-    k = np.ones((2 * block + 1, 2 * block + 1), np.uint8)
+    k = np.ones((block, block), np.uint8)
     hi = cv2.dilate(filled, k)
     lo = cv2.erode(np.where(consistent, disp, 1e6).astype(np.float32), k)
     edge = (hi - lo) > max(2.0, 0.03 * float(np.nanmedian(d)) if np.isfinite(np.nanmedian(d)) else 2.0)
@@ -284,9 +287,9 @@ def _normals_from_depth(depth: np.ndarray, K: np.ndarray) -> np.ndarray:
 
 def fuse(dense: Path) -> Path:
     options = pycolmap.StereoFusionOptions()
-    options.min_num_pixels = 3
+    options.min_num_pixels = 5
     options.max_reproj_error = 2.0
-    options.max_depth_error = 0.02
+    options.max_depth_error = 0.005
     options.max_normal_error = 25
     out = dense / "fused.ply"
     pycolmap.stereo_fusion(out, dense, input_type="photometric", options=options, output_type="PLY")
@@ -395,6 +398,15 @@ def isolate_object(cloud: dict, floor_n: np.ndarray, floor_d: float) -> dict:
     height = xyz @ floor_n + floor_d
     extent = np.linalg.norm(np.percentile(xyz, 98, 0) - np.percentile(xyz, 2, 0))
     above = height > extent * 0.01  # drop the floor and anything below it
+    # Density filter: real surfaces are dense; false stereo matches form a
+    # sparse halo of streaks around object edges.
+    idx_above = np.flatnonzero(above)
+    sub = xyz[idx_above]
+    r = extent * 0.006
+    counts = np.array([len(c) for c in cKDTree(sub).query_ball_point(sub, r, return_length=False)]) if len(sub) < 0 else cKDTree(sub).query_ball_point(sub, r, return_length=True)
+    dense_enough = counts >= max(8, 0.25 * np.median(counts))
+    above = np.zeros_like(above)
+    above[idx_above[dense_enough]] = True
     pts = xyz[above]
     if len(pts) < 500:
         raise ReconstructionError("object_not_found")
