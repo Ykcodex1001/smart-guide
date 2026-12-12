@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'ai_engine' => [
+        // Command that runs the Python design engine (JSON on stdin/stdout).
+        'python' => env('AI_ENGINE_PYTHON', 'python3'),
+        'script' => env('AI_ENGINE_SCRIPT', base_path('../ai-engine/run.py')),
+        'timeout' => (int) env('AI_ENGINE_TIMEOUT', 30),
+    ],
+
 ];

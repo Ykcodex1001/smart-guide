@@ -2,6 +2,11 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\DesignController;
+use App\Http\Controllers\Api\V1\DesignItemController;
+use App\Http\Controllers\Api\V1\InquiryController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\RoomController;
 use App\Http\Controllers\Api\V1\Merchant\ProductController as MerchantProductController;
 use App\Http\Controllers\Api\V1\Merchant\ProductMediaController;
 use App\Http\Controllers\Api\V1\Merchant\StoreController as MerchantStoreController;
@@ -29,6 +34,36 @@ Route::prefix('v1')->group(function () {
     Route::get('categories', [CategoryController::class, 'index']);
     Route::get('products', [ProductController::class, 'index']);
     Route::get('products/{product}', [ProductController::class, 'show'])->whereNumber('product');
+
+    // Customer area: rooms, designs, purchase inquiries
+    Route::middleware(['auth:sanctum', 'role:customer,admin'])->group(function () {
+        Route::apiResource('rooms', RoomController::class);
+        Route::post('rooms/{room}/scan', [RoomController::class, 'uploadScan']);
+        Route::get('rooms/{room}/scan', [RoomController::class, 'downloadScan']);
+        Route::delete('rooms/{room}/scan', [RoomController::class, 'destroyScan']);
+
+        Route::post('designs/generate', [DesignController::class, 'generate']);
+        Route::apiResource('designs', DesignController::class)->except('store');
+        Route::prefix('designs/{design}')->group(function () {
+            Route::post('products', [DesignItemController::class, 'store']);
+            Route::put('products/{item}', [DesignItemController::class, 'replace']);
+            Route::put('products/{item}/position', [DesignItemController::class, 'move']);
+            Route::delete('products/{item}', [DesignItemController::class, 'destroy']);
+            Route::post('validate-budget', [DesignItemController::class, 'validateBudget']);
+            Route::post('recalculate', [DesignItemController::class, 'recalculate']);
+        });
+
+        Route::post('inquiries', [InquiryController::class, 'store']);
+    });
+
+    // Inquiries: customers see what they sent, merchants what their store received.
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('inquiries', [InquiryController::class, 'index']);
+        Route::get('inquiries/{inquiry}', [InquiryController::class, 'show'])->whereNumber('inquiry');
+        Route::put('inquiries/{inquiry}', [InquiryController::class, 'update'])->whereNumber('inquiry');
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/read', [NotificationController::class, 'markAllRead']);
+    });
 
     // Merchant area
     Route::middleware(['auth:sanctum', 'role:merchant'])->prefix('merchant')->group(function () {

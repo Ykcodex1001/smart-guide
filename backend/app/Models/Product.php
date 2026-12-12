@@ -71,6 +71,18 @@ class Product extends Model
         $this->update(['thumbnail_url' => $this->images()->value('url')]);
     }
 
+    /** Visible to customers: published, from an active store. */
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->published()->whereHas('store', fn ($q) => $q->active());
+    }
+
+    /** Price of the product with an optional variant. */
+    public function priceWith(?ProductVariant $variant): float
+    {
+        return round((float) $this->price + (float) ($variant?->price_adjustment ?? 0), 2);
+    }
+
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);

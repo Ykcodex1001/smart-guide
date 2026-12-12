@@ -26,8 +26,8 @@ The full technical specification is in [`docs/SPECIFICATION.md`](docs/SPECIFICAT
 1. Foundation — Flutter app, Laravel API, MySQL, auth and roles, store management *(backend done; Flutter app pending)*
 2. Merchant catalog — products, images, dimensions, prices, 3D model upload, publishing *(backend done)*
 3. 3D product scanning — capture, upload, scan jobs, photogrammetry, GLB, approval
-4. Room scanning — capture, dimensions, doors and windows, room geometry
-5. AI furniture selection — budget and dimension filtering, placement, collision checks
-6. Interactive 3D editor — Unity integration, navigation, editing, live budget
-7. Shopping — single/multi-store designs, purchase inquiries grouped by merchant
+4. Room scanning — capture, dimensions, doors and windows, room geometry *(backend done: rooms, openings, private scan media)*
+5. AI furniture selection — budget and dimension filtering, placement, collision checks *(done: `ai-engine/`)*
+6. Interactive 3D editor — Unity integration, navigation, editing, live budget *(backend editing API done; Unity pending)*
+7. Shopping — single/multi-store designs, purchase inquiries grouped by merchant *(backend done)*
 8. Testing and optimization

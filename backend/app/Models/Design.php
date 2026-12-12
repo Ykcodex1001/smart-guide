@@ -19,6 +19,16 @@ class Design extends Model
         ];
     }
 
+    public const RELATIONS = ['items.product.store', 'items.product.category', 'items.variant', 'stores'];
+
+    /** Recompute total_price from the placed items' price snapshots. */
+    public function recalculateTotal(): void
+    {
+        $this->update([
+            'total_price' => $this->items()->get()->sum(fn ($i) => $i->unit_price_snapshot * $i->quantity),
+        ]);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

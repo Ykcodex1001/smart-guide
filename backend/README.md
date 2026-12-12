@@ -65,11 +65,49 @@ Tests run on in-memory SQLite.
 | POST | `/merchant/products/{id}/publish` and `/unpublish` | merchant (owner) |
 | POST | `/merchant/products/{id}/variants` | merchant (owner) |
 | PUT / DELETE | `/merchant/products/{id}/variants/{variantId}` | merchant (owner) |
+|Product create/update accept `images[]` (up to 10 jpg/png/webp, 5 MB each). Variants take `color`, `material`, `price_adjustment` and an optional GLB `model`.
+
+**`GET /products` filters:** `search`, `store_ids[]` (one or several stores), `category_id` (a parent category includes its sub-categories), `min_price`, `max_price`, `max_length` / `max_width` (footprint in cm; it matches in either orientation), `max_height`, `sort=newest|price_asc|price_desc`, `per_page` (max 50).
+
+## Rooms
+
+`room_type`: `bedroom`, `living-room`, `dining-room`, `office` or `kids-room`. Dimensions are in cm. `openings[]` holds the doors and windows, each with `opening_type`, `wall_id` (north/south/west/east), `position_x` (offset along the wall), `position_y` (window sill height; doors are always 0), `width` and `height`. An opening must fit inside its wall. The coordinate system is described in `ai-engine/README.md`.
+
+Scan media is stored on the private `local` disk and only streamed back to its owner. Unless `retain_scan_media` is true, it is deleted once a design has been generated (or as soon as the customer turns retention off).
+
+## Designs
+
+`POST /designs/generate` takes `room_id`, `budget` (DZD), optional `store_ids[]` (none means every active store) and optional `categories[]` (overrides the room template; the first one is required). It runs the Python engine on the published products of those stores and stores up to three options with status `suggestion`. Generating again replaces the room's unsaved suggestions. Save one with `PUT /designs/{id}` and `design_status=saved`. On failure it returns 422 with a translated `message` and `error.code`: `no_products`, `budget_too_low` (with `min_price`) or `does_not_fit`.
+
+Every design response includes `total_price`, `remaining_budget`, `over_budget`, `products_count`, `items[]` (product, GLB URL, dimensions, store, position in meters, `rotation_y`, unit price) and `by_store[]` (subtotal per merchant).
+
+**Editing:**
+- Positions are in meters and `rotation_y` is 0, 90, 180 or 270.
+- Add, move and replace are checked by the engine. A product that would go through a wall or other furniture, or block a door or window, is refused with 422 and the list of `issues`.
+- The total is recalculated after every change.
+- Items are addressed by their design item id, since the same product can be placed twice.
+- `validate-budget` suggests cheaper products of the same category that fit in the same footprint.
+- `recalculate` refreshes prices from the catalog and reports `price_changes` and `unavailable` products.
+- Undo/redo is done in the app by replaying these calls.
+
+## Inquiries
+
+`POST /inquiries` (with `design_id` and an optional `message`) groups the design's products by store and creates **one inquiry per merchant**. It uses current catalog prices; repeated products become one line with a quantity. Each merchant gets an in-app notification (database channel; FCM push comes later) and sees the customer's name and phone so they can confirm availability. Statuses: `pending`, `contacted`, `confirmed`, `cancelled`.
+
+## Design engine
+
+The backend runs `python3 ../ai-engine/run.py`. Configure it with `AI_ENGINE_PYTHON`, `AI_ENGINE_SCRIPT` and `AI_ENGINE_TIMEOUT` (see `.env.example`). Python 3.10+ is required on the server; there are no extra packages.
+
+esigns/{id}/products/{itemId}` | customer: remove |
+| POST | `/designs/{id}/validate-budget` | customer |
+| POST | `/designs/{id}/recalculate` | customer |
+| POST | `/inquiries` | customer |
+| GET | `/inquiries`, `/inquiries/{id}` | customer (sent) or merchant (received) |
+| PUT | `/inquiries/{id}` | merchant: any status; customer: `cancelled` only |
+| GET | `/notifications`; POST `/notifications/read` | authenticated |
 
 Product create/update accept `images[]` (up to 10 jpg/png/webp, 5 MB each). Variants take `color`, `material`, `price_adjustment` and an optional GLB `model`.
 
 **`GET /products` filters:** `search`, `store_ids[]` (one or several stores), `category_id` (a parent category includes its sub-categories), `min_price`, `max_price`, `max_length` / `max_width` (footprint in cm; it matches in either orientation), `max_height`, `sort=newest|price_asc|price_desc`, `per_page` (max 50).
-
-Rooms, designs and inquiries are already in the database schema; their endpoints come in the next phases.
 
 See `docs/SPECIFICATION.md` sections 10, 11, 13.
