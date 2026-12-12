@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Room extends Model
 {
     protected $fillable = [
-        'name', 'room_type', 'length', 'width', 'height',
+        'name', 'room_type', 'capture_source', 'length', 'width', 'height', 'wall_color', 'wall_colors', 'floor_color',
         'scan_media_url', 'retain_scan_media', 'room_model_url',
     ];
 
@@ -23,6 +23,7 @@ class Room extends Model
             'width' => 'decimal:2',
             'height' => 'decimal:2',
             'retain_scan_media' => 'boolean',
+            'wall_colors' => 'array',
         ];
     }
 

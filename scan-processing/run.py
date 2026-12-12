@@ -7,6 +7,8 @@
             run.py finish --src in.glb --dst out.glb --dims L W H [--correct flip turn ...]
   local     experimental CPU photogrammetry from <work_dir>/images
             run.py local --out <work_dir> --dims L W H
+  colors    wall and floor colors from room photos
+            run.py colors photo1.jpg [photo2.jpg ...] [--walls north south ...]
 """
 
 import argparse
@@ -41,6 +43,15 @@ def cmd_local(args) -> dict:
     return {"ok": out["calibration"]["within_tolerance"], **out}
 
 
+def cmd_colors(args) -> dict:
+    from scanpipe.room_colors import room_colors
+
+    walls = args.walls if args.walls else None
+    if walls and len(walls) != len(args.photos):
+        return {"ok": False, "error": "walls_count_mismatch"}
+    return room_colors(args.photos, [w if w != "-" else None for w in walls] if walls else None)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -61,6 +72,11 @@ def main() -> int:
     lo.add_argument("--out", required=True, type=Path)
     lo.add_argument("--dims", required=True, nargs=3, type=float, metavar=("L", "W", "H"))
     lo.set_defaults(func=cmd_local)
+
+    c = sub.add_parser("colors")
+    c.add_argument("photos", nargs="+", type=Path)
+    c.add_argument("--walls", nargs="*", default=None, help="wall each photo faces, '-' when unknown")
+    c.set_defaults(func=cmd_colors)
 
     args = parser.parse_args()
     try:

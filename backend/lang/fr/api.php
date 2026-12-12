@@ -68,4 +68,15 @@ return [
             'meshing_failed' => 'La surface 3D n’a pas pu être créée.',
         ],
     ],
+    'room_scan' => [
+        'missing_scan' => 'Aucune donnée de scan envoyée.',
+        'too_few_walls' => 'Le scan contient trop peu de murs. Scannez toute la pièce.',
+        'missing_transform' => 'Les données du scan sont incomplètes.',
+        'missing_dimensions' => 'Les données du scan sont incomplètes.',
+        'bad_transform' => 'Les données du scan sont invalides.',
+        'implausible_size' => 'La taille scannée n’est pas plausible. Refaites le scan ou saisissez les dimensions.',
+        'not_rectangular' => 'La pièce n’est pas rectangulaire : son rectangle extérieur est utilisé. Vérifiez les dimensions.',
+        'opening_not_on_wall' => 'Une porte ou fenêtre n’a pas pu être placée sur un mur et a été ignorée.',
+        'photos_unreadable' => 'Les photos sont illisibles.',
+    ],
 ];

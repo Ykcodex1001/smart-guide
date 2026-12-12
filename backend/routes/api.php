@@ -42,6 +42,8 @@ Route::prefix('v1')->group(function () {
 
     // Customer area: rooms, designs, purchase inquiries
     Route::middleware(['auth:sanctum', 'role:customer,admin'])->group(function () {
+        Route::post('rooms/import', [RoomController::class, 'import']);
+        Route::post('rooms/{room}/photos', [RoomController::class, 'photos']);
         Route::apiResource('rooms', RoomController::class);
         Route::post('rooms/{room}/scan', [RoomController::class, 'uploadScan']);
         Route::get('rooms/{room}/scan', [RoomController::class, 'downloadScan']);

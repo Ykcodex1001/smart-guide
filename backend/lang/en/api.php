@@ -68,4 +68,15 @@ return [
             'meshing_failed' => 'The 3D surface could not be built.',
         ],
     ],
+    'room_scan' => [
+        'missing_scan' => 'No scan data was sent.',
+        'too_few_walls' => 'The scan has too few walls. Scan the whole room.',
+        'missing_transform' => 'The scan data is incomplete.',
+        'missing_dimensions' => 'The scan data is incomplete.',
+        'bad_transform' => 'The scan data is invalid.',
+        'implausible_size' => 'The scanned size is not plausible. Scan again or enter the dimensions.',
+        'not_rectangular' => 'The room is not a rectangle: its outer rectangle is used. Check the dimensions.',
+        'opening_not_on_wall' => 'A door or window could not be placed on a wall and was skipped.',
+        'photos_unreadable' => 'The photos could not be read.',
+    ],
 ];

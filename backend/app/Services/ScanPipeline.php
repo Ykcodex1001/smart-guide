@@ -31,6 +31,17 @@ class ScanPipeline
         return $this->run(['local', '--out', $workDir, '--dims', ...array_map('strval', $dimsCm)]);
     }
 
+    /** Wall and floor colors from room photos; $walls[i] names the wall photo i faces (or null). */
+    public function colors(array $photos, array $walls = []): array
+    {
+        $args = ['colors', ...$photos];
+        if ($walls) {
+            $args = [...$args, '--walls', ...array_map(fn ($w) => $w ?: '-', $walls)];
+        }
+
+        return $this->run($args);
+    }
+
     private function run(array $args): array
     {
         $process = new Process([config('services.scan.python'), config('services.scan.script'), ...$args]);

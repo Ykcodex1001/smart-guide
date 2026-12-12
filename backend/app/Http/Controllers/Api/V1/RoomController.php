@@ -6,6 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\RoomRequest;
 use App\Http\Resources\RoomResource;
 use App\Models\Room;
+use App\Services\ScanPipeline;
+use App\Support\RoomGeometry;
+use App\Support\RoomScanImporter;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -36,6 +44,106 @@ class RoomController extends Controller
         });
 
         return (new RoomResource($room->load('openings')))->response()->setStatusCode(201);
+    }
+
+    /**
+     * Create a room from a scan: Apple RoomPlan's CapturedRoom (iOS LiDAR)
+     * or a measured floor plan. Real dimensions and door/window positions
+     * come from the scan; the customer can still correct them afterwards.
+     */
+    public function import(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'room_type' => ['required', Rule::in(RoomRequest::ROOM_TYPES)],
+            'captured_room' => ['required_without:floor_plan', 'array'],
+            'captured_room.walls' => ['required_with:captured_room', 'array', 'min:3', 'max:60'],
+            'captured_room.doors' => ['sometimes', 'array', 'max:40'],
+            'captured_room.windows' => ['sometimes', 'array', 'max:40'],
+            'captured_room.openings' => ['sometimes', 'array', 'max:40'],
+            'floor_plan' => ['required_without:captured_room', 'array'],
+            'floor_plan.walls' => ['required_with:floor_plan', 'array', 'min:3', 'max:60'],
+            'floor_plan.walls.*.start' => ['required', 'array', 'size:2'],
+            'floor_plan.walls.*.end' => ['required', 'array', 'size:2'],
+            'floor_plan.walls.*.height' => ['required', 'numeric', 'between:1.8,6'],
+            'floor_plan.openings' => ['sometimes', 'array', 'max:40'],
+            'floor_plan.openings.*.type' => ['required', Rule::in(['door', 'window', 'opening'])],
+            'floor_plan.openings.*.center' => ['required', 'array', 'size:2'],
+            'floor_plan.openings.*.width' => ['required', 'numeric', 'gt:0'],
+            'floor_plan.openings.*.height' => ['required', 'numeric', 'gt:0'],
+            'floor_plan.openings.*.bottom' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        // validate() keeps only keys that have rules: pass the full scan on.
+        $scan = $request->has('captured_room') ? ['captured_room' => $request->input('captured_room')] : ['floor_plan' => $request->input('floor_plan')];
+        try {
+            $room = RoomScanImporter::import($scan);
+        } catch (InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['scan' => __('api.room_scan.'.$e->getMessage())]);
+        }
+        foreach (['length' => [100, 3000], 'width' => [100, 3000], 'height' => [180, 600]] as $k => [$min, $max]) {
+            if ($room[$k] < $min || $room[$k] > $max) {
+                throw ValidationException::withMessages(['scan' => __('api.room_scan.implausible_size')]);
+            }
+        }
+
+        $model = DB::transaction(function () use ($request, $data, $room) {
+            $model = $request->user()->rooms()->create([
+                'name' => $data['name'],
+                'room_type' => $data['room_type'],
+                'capture_source' => isset($data['captured_room']) ? 'roomplan' : 'floor_plan',
+                'length' => $room['length'],
+                'width' => $room['width'],
+                'height' => $room['height'],
+            ]);
+            $model->openings()->createMany($room['openings']);
+
+            return $model;
+        });
+
+        return (new RoomResource($model->load('openings')))
+            ->additional(['warnings' => collect($room['warnings'])->map(fn ($w) => ['code' => $w, 'message' => __('api.room_scan.'.$w)])])
+            ->response()->setStatusCode(201);
+    }
+
+    /**
+     * Real wall and floor colors from a few photos of the room. Photos are
+     * analysed and deleted right away (they show the inside of a home).
+     * walls[i] optionally names the wall photo i faces.
+     */
+    public function photos(Request $request, Room $room, ScanPipeline $pipeline): RoomResource
+    {
+        $this->authorizeOwner($request, $room);
+        $request->validate([
+            'photos' => ['required', 'array', 'min:1', 'max:12'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+            'walls' => ['sometimes', 'array'],
+            'walls.*' => ['nullable', Rule::in(RoomGeometry::WALLS)],
+        ]);
+
+        $dir = storage_path('app/private/room-photos/'.Str::uuid());
+        File::ensureDirectoryExists($dir);
+        try {
+            $paths = [];
+            foreach (array_values($request->file('photos')) as $i => $photo) {
+                $paths[] = $photo->move($dir, sprintf('%02d.%s', $i, $photo->extension()))->getPathname();
+            }
+            $walls = $request->input('walls', []);
+            $result = $pipeline->colors($paths, $walls ? array_pad(array_slice($walls, 0, count($paths)), count($paths), null) : []);
+        } finally {
+            File::deleteDirectory($dir);
+        }
+
+        if (! ($result['ok'] ?? false)) {
+            throw ValidationException::withMessages(['photos' => __('api.room_scan.photos_unreadable')]);
+        }
+        $room->update([
+            'wall_color' => $result['wall_color'],
+            'floor_color' => $result['floor_color'],
+            'wall_colors' => array_merge($room->wall_colors ?? [], $result['wall_colors'] ?? []),
+        ]);
+
+        return new RoomResource($room->load('openings'));
     }
 
     public function show(Request $request, Room $room): RoomResource

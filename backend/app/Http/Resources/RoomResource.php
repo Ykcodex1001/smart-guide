@@ -19,6 +19,13 @@ class RoomResource extends JsonResource
                 'height' => (float) $this->height,
                 'unit' => 'cm',
             ],
+            'capture_source' => $this->capture_source,
+            'appearance' => [
+                'wall_color' => $this->wall_color ?? '#efe9e1',
+                'wall_colors' => (object) ($this->wall_colors ?? []),
+                'floor_color' => $this->floor_color ?? '#c9a27a',
+                'from_photos' => $this->wall_color !== null || $this->floor_color !== null,
+            ],
             'openings' => $this->whenLoaded('openings', fn () => $this->openings->map(fn ($o) => [
                 'id' => $o->id,
                 'opening_type' => $o->opening_type,
