@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductVariantResource;
 use App\Models\Product;
 use App\Rules\GlbFile;
+use App\Rules\ModelMatchesProduct;
 use App\Support\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class VariantController extends Controller
             'material' => [$creating ? 'required_without:color' : 'sometimes', 'nullable', 'string', 'max:60'],
             // The variant price (base + adjustment) must not go below zero.
             'price_adjustment' => ['sometimes', 'numeric', 'min:'.(-1 * (float) $product->price), 'max:99999999'],
-            'model' => ['sometimes', 'file', 'max:51200', new GlbFile],
+            'model' => ['bail', 'sometimes', 'file', 'max:51200', new GlbFile, new ModelMatchesProduct($product)],
         ]);
 
         if ($request->hasFile('model')) {

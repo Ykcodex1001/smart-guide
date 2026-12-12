@@ -15,6 +15,8 @@ return [
     'product_unavailable' => 'Ce produit n’est pas disponible.',
     'over_budget' => 'Le design dépasse le budget de :amount DZD.',
     'inquiry_empty' => 'Ce design ne contient aucun produit disponible.',
+    'glb_no_geometry' => 'Le modèle 3D ne contient aucune géométrie.',
+    'glb_wrong_size' => 'Le modèle 3D mesure :measured cm alors que le produit fait :expected cm. Exportez le modèle en mètres, à taille réelle.',
     'design' => [
         'no_products' => 'Les magasins choisis n’ont aucun produit dans la catégorie « :category ».',
         'budget_too_low' => 'Budget insuffisant : l’article le moins cher de « :category » coûte :min_price DZD. Augmentez le budget, ajoutez des magasins ou retirez des catégories.',

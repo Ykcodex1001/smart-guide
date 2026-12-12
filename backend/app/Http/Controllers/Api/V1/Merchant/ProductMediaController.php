@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Merchant\Concerns\OwnsProducts;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MerchantProductResource;
 use App\Rules\GlbFile;
+use App\Rules\ModelMatchesProduct;
 use App\Support\Media;
 use Illuminate\Http\Request;
 
@@ -21,7 +22,7 @@ class ProductMediaController extends Controller
     public function uploadModel(Request $request, int $product): MerchantProductResource
     {
         $product = $this->ownProduct($request, $product);
-        $request->validate(['model' => ['required', 'file', 'max:51200', new GlbFile]]);
+        $request->validate(['model' => ['bail', 'required', 'file', 'max:51200', new GlbFile, new ModelMatchesProduct($product)]]);
 
         $old = $product->model_3d_url;
         $path = $request->file('model')->storeAs(

@@ -75,6 +75,23 @@ class MerchantProductTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('model');
     }
 
+    public function test_rejects_models_with_wrong_dimensions(): void
+    {
+        $product = Product::factory()->for($this->store)->create(['length' => 200, 'width' => 160, 'height' => 110]);
+
+        // Built in centimeters instead of meters: 100x too big.
+        $this->postJson("/api/v1/merchant/products/{$product->id}/model", ['model' => $this->fakeGlb(200, 160, 110)])
+            ->assertUnprocessable()->assertJsonValidationErrors('model');
+
+        // Wrong proportions.
+        $this->postJson("/api/v1/merchant/products/{$product->id}/model", ['model' => $this->fakeGlb(2.0, 1.6, 0.5)])
+            ->assertUnprocessable();
+
+        // Rotated a quarter turn on the floor is fine (length and width swapped), as is 3% off.
+        $this->postJson("/api/v1/merchant/products/{$product->id}/model", ['model' => $this->fakeGlb(1.6, 2.06, 1.1)])
+            ->assertOk();
+    }
+
     public function test_validation_requires_dimensions_and_price(): void
     {
         $this->postJson('/api/v1/merchant/products', ['name' => 'X'])
@@ -141,7 +158,7 @@ class MerchantProductTest extends TestCase
 
         $vid = $this->postJson("/api/v1/merchant/products/{$product->id}/variants", [
             'color' => 'Noyer', 'material' => 'Bois massif', 'price_adjustment' => 5000,
-            'model' => $this->fakeGlb(),
+            'model' => $this->fakeGlb(2.0, 1.6, 1.0),
         ])->assertCreated()->assertJsonPath('data.price_adjustment', 5000)->json('data.id');
 
         $this->postJson("/api/v1/merchant/products/{$product->id}/variants", ['price_adjustment' => 1])

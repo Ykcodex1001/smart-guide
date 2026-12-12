@@ -2,20 +2,16 @@
 
 namespace Tests\Concerns;
 
+use App\Support\GlbBox;
 use Illuminate\Http\UploadedFile;
 
 trait MakesGlbFiles
 {
-    /** A minimal valid GLB: 12-byte header + one JSON chunk. */
-    protected function fakeGlb(string $name = 'chair.glb'): UploadedFile
+    /** A valid GLB box with the given real-world size (meters). */
+    protected function fakeGlb(float $length = 2.0, float $width = 1.6, float $height = 1.1, string $name = 'model.glb'): UploadedFile
     {
-        $json = json_encode(['asset' => ['version' => '2.0']]);
-        $json .= str_repeat(' ', (4 - strlen($json) % 4) % 4);
-        $chunk = pack('V', strlen($json)).'JSON'.$json;
-        $bytes = 'glTF'.pack('V', 2).pack('V', 12 + strlen($chunk)).$chunk;
-
         $path = tempnam(sys_get_temp_dir(), 'glb');
-        file_put_contents($path, $bytes);
+        file_put_contents($path, GlbBox::make($length, $width, $height));
 
         return new UploadedFile($path, $name, 'model/gltf-binary', null, true);
     }
