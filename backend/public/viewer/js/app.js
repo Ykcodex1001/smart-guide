@@ -9,6 +9,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildRoom, updateWallCutaway } from './room.js';
 import { findFreeSpot, footprint, placementIssue, resolveWalker } from './collision.js';
 import { money, setLang, t } from './i18n.js';
@@ -61,24 +66,51 @@ const lite = new URLSearchParams(location.hash.slice(1)).get('lite') === '1' || 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, lite ? 1 : 1.75));
 renderer.shadowMap.enabled = !lite;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.92;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xeef0f2);
-const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 100);
+scene.background = new THREE.Color(0xf3f1ec);
+// Soft image-based lighting: gives materials natural reflections and depth.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.45;
+const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 100);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.maxPolarAngle = Math.PI / 2.05;
 controls.minDistance = 1;
 controls.maxDistance = 25;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a48c, 1.6));
-const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+const hemi = new THREE.HemisphereLight(0xfffaf2, 0xc9b9a3, 0.55);
+scene.add(hemi);
+// Daylight entering through a window (placed in loadDesign).
+const sun = new THREE.DirectionalLight(0xfff4e5, 2.1);
 sun.castShadow = !lite;
-sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+sun.shadow.radius = 4;
 scene.add(sun, sun.target);
+// Ceiling bounce light, so the room never looks flat or dark.
+const bounce = new THREE.PointLight(0xfff1de, 1.2, 0, 2);
+scene.add(bounce);
+
+// Ambient occlusion: soft contact shadows in corners and under furniture.
+let composer = null;
+let aoPass = null;
+if (!lite) {
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  aoPass = new GTAOPass(scene, camera, 1, 1);
+  aoPass.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.1, samples: 12 });
+  aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+  aoPass.blendIntensity = 0.85;
+  composer.addPass(aoPass);
+  composer.addPass(new OutputPass());
+}
 
 const furniture = new THREE.Group();
 scene.add(furniture);
@@ -145,11 +177,19 @@ async function loadDesign() {
   scene.add(roomView.group);
 
   const { L, W, H } = roomView.size;
-  sun.position.set(L * 0.3, H * 3, -W * 0.5);
+  // Sunlight comes in through the first window (or from above the north side).
+  const win = state.room.openings.find((o) => o.opening_type === 'window');
+  const c = win ? (win.position_x + win.width / 2) / 100 : L / 2;
+  const outside = {
+    north: [c, H * 1.6, -W * 0.9], south: [c, H * 1.6, W * 1.9],
+    west: [-L * 0.9, H * 1.6, c], east: [L * 1.9, H * 1.6, c],
+  }[win?.wall_id ?? 'north'];
+  sun.position.set(...outside);
   sun.target.position.set(L / 2, 0, W / 2);
-  sun.shadow.camera.left = -Math.max(L, W); sun.shadow.camera.right = Math.max(L, W);
-  sun.shadow.camera.top = Math.max(L, W); sun.shadow.camera.bottom = -Math.max(L, W);
+  const ext = Math.max(L, W) * 1.2;
+  Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 0.1, far: ext * 4 });
   sun.shadow.camera.updateProjectionMatrix();
+  bounce.position.set(L / 2, H - 0.3, W / 2);
   frameRoom();
 
   await syncItems(design.items);
@@ -530,20 +570,23 @@ function setWalking(on) {
     // Enter by the first door, or the room center.
     const door = state.room.openings.find((o) => o.opening_type === 'door');
     const { L, W } = roomView.size;
-    let x = L / 2, z = W / 2, yaw = 0;
+    let x = L / 2, z = W / 2;
     if (door) {
       const c = (door.position_x + door.width / 2) / 100;
-      ({ x, z, yaw } = {
-        north: { x: c, z: 0.6, yaw: Math.PI }, south: { x: c, z: W - 0.6, yaw: 0 },
-        west: { x: 0.6, z: c, yaw: -Math.PI / 2 }, east: { x: L - 0.6, z: c, yaw: Math.PI / 2 },
-      }[door.wall_id]);
+      ({ x, z } = { north: { x: c, z: 0.35 }, south: { x: c, z: W - 0.35 }, west: { x: 0.35, z: c }, east: { x: L - 0.35, z: c } }[door.wall_id]);
     }
+    // Look towards the middle of the room (camera forward is -z rotated by yaw).
+    const yaw = Math.atan2(-(L / 2 - x), -(W / 2 - z));
     walker.pos.set(x, EYE, z);
     walker.yaw = yaw;
-    walker.pitch = -0.12;
+    walker.pitch = -0.18;
+    camera.fov = 62;
+    camera.updateProjectionMatrix();
     hint(t('hintWalk'));
   } else {
-    controls.update();
+    camera.fov = 45;
+    camera.updateProjectionMatrix();
+    frameRoom();
   }
 }
 
@@ -598,6 +641,7 @@ function stepWalker(dt) {
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
+  composer?.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   if (roomView && !state.walking) frameRoom();
@@ -612,7 +656,7 @@ function frame(now) {
     if (state.walking) stepWalker(dt); else controls.update();
     updateWallCutaway(roomView.walls, camera, roomView.size, state.walking);
   }
-  renderer.render(scene, camera);
+  if (composer) composer.render(); else renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
