@@ -46,13 +46,16 @@ class _Blob extends StatelessWidget {
 
 /// Frosted glass surface.
 class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.radius = AppTheme.radius, this.strong = false, this.onTap});
+  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.radius = AppTheme.radius, this.strong = false, this.onTap, this.label});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
   final bool strong;
   final VoidCallback? onTap;
+
+  /// Accessibility label for icon-only cards (e.g. a back button).
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +71,7 @@ class Glass extends StatelessWidget {
               ? Padding(padding: padding, child: child)
               : Semantics(
                   button: true,
+                  label: label,
                   child: InkWell(onTap: onTap, borderRadius: r, child: Padding(padding: padding, child: child)),
                 ),
         ),
