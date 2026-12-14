@@ -137,9 +137,10 @@ class _Hero extends StatelessWidget {
           ),
           // The armchair floats out of the card, as in the design.
           PositionedDirectional(
-            end: 8,
-            top: -34,
-            bottom: 6,
+            end: 6,
+            top: -30,
+            bottom: 10,
+            width: 150,
             child: IgnorePointer(child: Image.asset('assets/images/hero-chair.png', fit: BoxFit.contain)),
           ),
           PositionedDirectional(

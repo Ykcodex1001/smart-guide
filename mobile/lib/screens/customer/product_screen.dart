@@ -54,7 +54,10 @@ class _ProductViewState extends State<_ProductView> {
     final dims = p['dimensions'] as Map<String, dynamic>;
     final images = (p['images'] as List?) ?? [];
     final variants = (p['variants'] as List?) ?? [];
-    final photo = p['thumbnail_url'] ?? (images.isNotEmpty ? images.first['url'] : null);
+    // The cut-out studio photo (PNG) sits best on the disc; catalog photos go below.
+    final cutout = images.map((i) => i['url'] as String).where((u) => u.toLowerCase().endsWith('.png')).firstOrNull;
+    final photo = cutout ?? p['thumbnail_url'] ?? (images.isNotEmpty ? images.first['url'] : null);
+    final gallery = images.map((i) => i['url'] as String).where((u) => u != photo).toList();
     final has3d = p['model_3d_url'] != null;
     final dimsText = '${_n(dims['length'])} × ${_n(dims['width'])} × ${_n(dims['height'])} ${context.t('cm')}';
 
@@ -184,6 +187,28 @@ class _ProductViewState extends State<_ProductView> {
                     if (p['stock_quantity'] != null) _Chip(PhosphorIconsRegular.package, '${context.t('inStock')}: ${p['stock_quantity']}'),
                     if (has3d) const _Chip(PhosphorIconsRegular.cube, '3D'),
                   ]),
+                  if (gallery.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 92,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: gallery.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        itemBuilder: (context, i) => GestureDetector(
+                          onTap: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => Dialog(
+                              backgroundColor: Colors.transparent,
+                              insetPadding: const EdgeInsets.all(16),
+                              child: ClipRRect(borderRadius: BorderRadius.circular(24), child: InteractiveViewer(child: Image.network(gallery[i], fit: BoxFit.contain))),
+                            ),
+                          ),
+                          child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.network(gallery[i], width: 92, height: 92, fit: BoxFit.cover)),
+                        ),
+                      ),
+                    ),
+                  ],
                   if ((p['description'] ?? '').toString().isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(p['description'], style: const TextStyle(height: 1.75, color: AppColors.muted, fontSize: 13.5, fontWeight: FontWeight.w300)),

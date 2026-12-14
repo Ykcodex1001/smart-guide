@@ -115,12 +115,12 @@ class _Logo extends StatelessWidget {
         child: Container(
           width: 76,
           height: 76,
-          decoration: BoxDecoration(
-            color: AppColors.ink,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 10))],
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A9875), AppColors.sageDeep]),
+            boxShadow: [BoxShadow(color: Color(0x405E6B4D), blurRadius: 24, offset: Offset(0, 12))],
           ),
-          child: const Icon(PhosphorIconsRegular.couch, color: Colors.white, size: 38),
+          child: const Icon(PhosphorIconsFill.cube, color: Colors.white, size: 36),
         ),
       );
 }

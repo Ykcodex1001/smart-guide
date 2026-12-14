@@ -73,10 +73,10 @@ class _DesignWizardState extends State<DesignWizard> {
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     height: 4,
-                    decoration: BoxDecoration(color: i <= _step ? AppColors.ink : AppColors.line, borderRadius: BorderRadius.circular(4)),
+                    decoration: BoxDecoration(color: i <= _step ? AppColors.sage : AppColors.line, borderRadius: BorderRadius.circular(4)),
                   ),
                   const SizedBox(height: 6),
-                  Text(context.t(steps[i]), style: TextStyle(fontSize: 11.5, color: i <= _step ? AppColors.ink : AppColors.muted, fontWeight: FontWeight.w600)),
+                  Text(context.t(steps[i]), style: TextStyle(fontSize: 11.5, color: i <= _step ? AppColors.sageDeep : AppColors.muted, fontWeight: FontWeight.w500)),
                 ]),
               ),
               if (i < steps.length - 1) const SizedBox(width: 6),
@@ -110,7 +110,7 @@ class _DesignWizardState extends State<DesignWizard> {
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: AppColors.sageDeep, borderRadius: BorderRadius.circular(14)),
                 child: const Icon(PhosphorIconsRegular.plus, color: Colors.white),
               ),
               const SizedBox(width: 12),
@@ -168,7 +168,7 @@ class _DesignWizardState extends State<DesignWizard> {
         load: () async => (await _api.get('/stores'))['data'] as List,
         builder: (context, stores, _) => ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 110), children: [
           SegmentedButton<String>(
-            style: SegmentedButton.styleFrom(selectedBackgroundColor: AppColors.ink, selectedForegroundColor: Colors.white, backgroundColor: AppColors.glassStrong),
+            style: SegmentedButton.styleFrom(selectedBackgroundColor: AppColors.sage, selectedForegroundColor: Colors.white, backgroundColor: AppColors.glassStrong),
             segments: [
               ButtonSegment(value: 'all', label: Text(context.t('allStores'))),
               ButtonSegment(value: 'one', label: Text(context.t('oneStore'))),
@@ -195,7 +195,7 @@ class _DesignWizardState extends State<DesignWizard> {
                   }
                 }),
                 child: Row(children: [
-                  Icon(_stores.contains(s['id']) ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.circle, color: _stores.contains(s['id']) ? AppColors.ink : AppColors.muted),
+                  Icon(_stores.contains(s['id']) ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.circle, color: _stores.contains(s['id']) ? AppColors.sageDeep : AppColors.muted),
                   const SizedBox(width: 10),
                   Expanded(child: Text(s['store_name'], style: const TextStyle(fontWeight: FontWeight.w600))),
                   Text('${s['wilaya'] ?? ''} · ${s['products_count']} ${context.t('productsCount')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
@@ -217,7 +217,7 @@ class _DesignWizardState extends State<DesignWizard> {
     if (_busy) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.ink),
+          const CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.sage),
           const SizedBox(height: 16),
           Text(context.t('generating'), style: const TextStyle(color: AppColors.muted)),
         ]),
