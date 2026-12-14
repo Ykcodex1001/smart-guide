@@ -10,3 +10,5 @@
   painted_wooden_nightstand, metal_office_desk. Textures: herringbone_parquet,
   plastered_wall_02, wool_boucle. HDRI: kloofendal_48d_partly_cloudy_puresky.
 - The renders are made with `render/render_design.py` (Blender Cycles).
+
+- Icons: [Phosphor Icons](https://phosphoricons.com) (MIT, see PHOSPHOR-LICENSE). In Flutter: the `phosphor_flutter` package.
