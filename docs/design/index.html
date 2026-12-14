@@ -2,12 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>Smart Furniture — Elegant UI</title>
+<title>Smart Furniture — UI v2 (sage & soft glass)</title>
 <style>
-@font-face { font-family: 'Naskh'; font-weight: 500; src: url('fonts/noto-naskh-arabic-arabic-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Naskh'; font-weight: 600; src: url('fonts/noto-naskh-arabic-arabic-600-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant'; font-weight: 500; src: url('fonts/cormorant-garamond-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Cormorant'; font-weight: 600; src: url('fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Readex'; font-weight: 300; src: url('fonts/readex-pro-arabic-300-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFC; }
 @font-face { font-family: 'Readex'; font-weight: 400; src: url('fonts/readex-pro-arabic-400-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFC; }
 @font-face { font-family: 'Readex'; font-weight: 500; src: url('fonts/readex-pro-arabic-500-normal.woff2') format('woff2'); unicode-range: U+0600-06FF, U+FB50-FDFF, U+FE70-FEFC; }
@@ -16,393 +12,321 @@
 @font-face { font-family: 'Readex'; font-weight: 500; src: url('fonts/readex-pro-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
 
 :root {
-  /* Smart Furniture — Elegant design tokens */
-  --ivory: #F7F4EF;      /* app background */
-  --stone: #EDE8E1;      /* image stage, secondary surface */
-  --sand: #E3DCD2;
-  --paper: #FFFDF9;      /* cards */
-  --espresso: #1F1B17;   /* text, primary button */
-  --cocoa: #4A433C;      /* secondary text */
-  --taupe: #8C8379;      /* muted */
-  --brass: #A47148;      /* single accent */
-  --brass-soft: #F1E6DA;
-  --sage: #5E7A63;       /* positive */
-  --clay: #B5523F;       /* negative */
-  --hair: rgba(31, 27, 23, .09);
-  --glass: rgba(255, 253, 249, .62);
-  --serif: 'Naskh', 'Cormorant', serif;
-  --latin-serif: 'Cormorant', 'Naskh', serif;
-  --sans: 'Readex', system-ui, sans-serif;
+  --cream: #F3EEE5;        /* background */
+  --card: rgba(255, 255, 255, .72);
+  --sage: #7D8B68;         /* main brand color */
+  --sage-deep: #5E6B4D;
+  --sage-soft: #DDE3D2;
+  --orange: #F2994A;       /* call to action */
+  --orange-2: #F6B26B;
+  --ink: #2A2925;
+  --ink-2: #57544D;
+  --muted: #9C978D;
+  --shadow: 0 18px 40px rgba(94, 84, 64, .14), 0 2px 6px rgba(94, 84, 64, .06);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: #E6E1D9; font-family: var(--sans); color: var(--espresso); padding: 64px 72px 96px; }
-.board-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; }
-.board-head h1 { font-family: var(--latin-serif); font-weight: 500; font-size: 56px; letter-spacing: -.5px; direction: ltr; }
-.board-head p { color: var(--cocoa); font-weight: 300; font-size: 17px; max-width: 560px; line-height: 1.7; }
-.tokens { display: flex; gap: 40px; margin-bottom: 56px; flex-wrap: wrap; }
-.sw { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: var(--cocoa); direction: ltr; text-align: left; }
-.sw i { width: 92px; height: 64px; border-radius: 14px; border: 1px solid var(--hair); display: block; }
-.type-spec { direction: rtl; display: grid; gap: 6px; }
-.type-spec .s1 { font-family: var(--serif); font-size: 34px; font-weight: 600; }
-.type-spec .s2 { font-family: var(--latin-serif); font-size: 30px; direction: ltr; text-align: right; }
-.type-spec .s3 { font-size: 15px; font-weight: 300; color: var(--cocoa); }
-.row { display: flex; gap: 48px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 56px; }
-.label { font-size: 13px; color: var(--taupe); letter-spacing: .14em; text-transform: uppercase; direction: ltr; text-align: left; margin-bottom: 14px; }
+body { font-family: 'Readex', system-ui, sans-serif; color: var(--ink); padding: 64px 72px 96px;
+  background: radial-gradient(1200px 700px at 80% 0%, #F4ECDD, transparent 60%), radial-gradient(900px 600px at 0% 60%, #E5E9DC, transparent 60%), #EDE7DC; }
+.board-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; gap: 40px; }
+.board-head h1 { font-weight: 500; font-size: 44px; direction: ltr; letter-spacing: -.5px; }
+.board-head p { color: var(--ink-2); font-weight: 300; font-size: 16px; max-width: 640px; line-height: 1.8; }
+.tokens { display: flex; gap: 22px; margin-bottom: 48px; flex-wrap: wrap; direction: ltr; }
+.sw { display: grid; gap: 8px; font-size: 12px; color: var(--ink-2); }
+.sw i { width: 90px; height: 60px; border-radius: 18px; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.label { font-size: 13px; color: var(--muted); letter-spacing: .16em; direction: ltr; text-align: left; margin-bottom: 16px; text-transform: uppercase; }
+.row { display: flex; gap: 44px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 56px; }
 
-/* Phone */
-.phone { width: 390px; height: 844px; border-radius: 48px; background: var(--ivory); position: relative; overflow: hidden;
-  box-shadow: 0 40px 80px rgba(31,27,23,.18), 0 0 0 10px #151311, 0 0 0 11px #3a3530; }
-.status { height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0; font-size: 15px; font-weight: 500; direction: ltr; position: relative; z-index: 5; }
-.status.light { color: #fff; }
-.status .bat { width: 25px; height: 11px; border: 1.5px solid currentColor; border-radius: 4px; opacity: .9; }
-.screen { padding: 0 24px; }
-.serif { font-family: var(--serif); font-weight: 600; }
-.latin { font-family: var(--latin-serif); direction: ltr; unicode-bidi: isolate; }
-.muted { color: var(--taupe); }
-.eyebrow { font-size: 12px; letter-spacing: .18em; color: var(--brass); font-weight: 500; }
-.hair { height: 1px; background: var(--hair); }
-.btn { height: 54px; border-radius: 27px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 500; }
-.btn.dark { background: var(--espresso); color: var(--ivory); }
-.btn.ghost { border: 1px solid var(--hair); background: var(--paper); }
-.chip { padding: 8px 16px; border-radius: 20px; font-size: 13px; border: 1px solid var(--hair); background: var(--paper); white-space: nowrap; }
-.chip.on { background: var(--espresso); color: var(--ivory); border-color: var(--espresso); }
-.glass { background: var(--glass); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,.55); }
-.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.price { font-family: var(--latin-serif); font-size: 22px; font-weight: 600; direction: ltr; unicode-bidi: isolate; font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
-.latin { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
-.price small { font-family: var(--sans); font-size: 12px; font-weight: 400; color: var(--taupe); margin-inline-start: 4px; }
-
-/* Tab bar */
-.tabbar { position: absolute; bottom: 26px; left: 20px; right: 20px; height: 66px; border-radius: 33px; display: flex; align-items: center; justify-content: space-around; padding: 0 10px; }
-.tabbar .t { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--cocoa); width: 58px; }
-.tabbar .t.on { color: var(--espresso); font-weight: 500; }
-.tabbar .t.on::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--brass); }
-.tabbar .t.center { width: 52px; height: 52px; border-radius: 26px; background: var(--espresso); color: var(--ivory); justify-content: center; }
-
-/* Images */
-.img { background-size: cover; background-position: center; }
+.phone { width: 390px; height: 844px; border-radius: 52px; position: relative; overflow: hidden; box-shadow: 0 40px 90px rgba(94,84,64,.25);
+  background: radial-gradient(420px 320px at 100% 0%, #F7F1E6, transparent 70%), radial-gradient(400px 400px at 0% 100%, #E6EADC, transparent 70%), var(--cream); }
+.phone::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); pointer-events: none; z-index: 20; }
+.bokeh { position: absolute; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(1px); pointer-events: none; }
+.status { height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 8px 30px 0; font-size: 15px; font-weight: 500; direction: ltr; position: relative; z-index: 5; }
+.status .bat { width: 25px; height: 11px; border: 1.6px solid currentColor; border-radius: 4px; }
+.screen { padding: 0 22px; position: relative; z-index: 2; }
+.card { background: var(--card); backdrop-filter: blur(18px) saturate(150%); -webkit-backdrop-filter: blur(18px) saturate(150%); border: 1px solid rgba(255,255,255,.8); box-shadow: var(--shadow); }
+.glass { background: rgba(255,255,255,.6); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); border: 1px solid rgba(255,255,255,.75); }
+.btn { height: 54px; border-radius: 27px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500; font-size: 15px; }
+.btn.orange { background: linear-gradient(180deg, var(--orange-2), var(--orange)); color: #fff; box-shadow: 0 12px 24px rgba(242,153,74,.38), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn.white { background: #fff; color: var(--ink); box-shadow: var(--shadow); }
+.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.round { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; }
+.h1 { font-size: 26px; font-weight: 500; line-height: 1.45; }
+.muted { color: var(--muted); }
+.price { font-weight: 500; direction: ltr; unicode-bidi: isolate; }
+.price small { font-size: .62em; font-weight: 400; color: var(--muted); margin-inline-start: 4px; }
+.tag { position: absolute; padding: 7px 12px; border-radius: 14px; font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; display: flex; gap: 6px; align-items: center; direction: ltr; }
+.tag b { font-weight: 500; color: var(--sage-deep); }
+.pin { position: absolute; width: 16px; height: 16px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 5px rgba(255,255,255,.4), 0 4px 10px rgba(0,0,0,.2); }
+.pin::after { content: ''; position: absolute; inset: 4px; border-radius: 4px; background: var(--orange); }
+.tile { display: grid; justify-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+.tile .box { width: 72px; height: 72px; border-radius: 24px; background-size: 80%; background-position: center; background-repeat: no-repeat; }
+.disc { position: absolute; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(255,255,255,.95), rgba(255,255,255,.35) 60%, transparent 70%); }
+.swatch { width: 26px; height: 26px; border-radius: 13px; }
+.swatch.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--sage); }
+.tabbar { position: absolute; bottom: 24px; left: 18px; right: 18px; height: 70px; border-radius: 35px; display: flex; align-items: center; justify-content: space-around; padding: 0 8px; z-index: 6; }
+.tabbar .t { color: var(--muted); display: grid; place-items: center; width: 52px; height: 52px; }
+.tabbar .t.on { color: var(--sage-deep); }
+.tabbar .t.on::after { content: ''; width: 5px; height: 5px; border-radius: 3px; background: var(--orange); margin-top: -6px; }
+.tabbar .center { width: 60px; height: 60px; border-radius: 30px; margin-top: -26px; background: linear-gradient(180deg, var(--orange-2), var(--orange)); color: #fff; box-shadow: 0 12px 24px rgba(242,153,74,.45), 0 0 0 6px rgba(255,255,255,.7); display: grid; place-items: center; }
+.img { background-size: cover; background-position: center; background-repeat: no-repeat; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></symbol>
-  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5h16v1.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11z"/><path d="M5.5 13v8h13v-8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
   <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7z"/><path d="M3.5 7 12 11.5 20.5 7"/><path d="M12 11.5v10"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-3.5-5.5 3.5z"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c1.4-3.6 4.2-5.5 7.5-5.5s6.1 1.9 7.5 5.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M12 7.5 8 9.8v4.4l4 2.3 4-2.3V9.8z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
-  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.3-7 9.6-7 9.6z"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="18.5" r="1.2"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
   <symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="m9 20.5 3-6 3 3v3.5"/><path d="M6.5 12l3-4 4 1.2 3 3"/></symbol>
-  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
-  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16"/><path d="M9 6.5V4.5h6v2"/><path d="M6.5 6.5l1 13.5h9l1-13.5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.7 5.3 5.3 1.7-5.3 1.7L12 17.5l-1.7-5.3L5 10.5l5.3-1.7z"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></symbol>
-  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.7 5.3 5.3 1.7-5.3 1.7L12 17.5l-1.7-5.3L5 10.5l5.3-1.7z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v12"/><path d="m7.5 8 4.5-4.5L16.5 8"/><path d="M5 13v7h14v-7"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-door" viewBox="0 0 24 24"><path d="M6 21V3.5h12V21"/><path d="M4 21h16"/><circle cx="14.8" cy="12.5" r=".6"/></symbol>
-  <symbol id="i-window" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M12 4v16M4 12h16"/></symbol>
-  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 8.5 12 4l8.5 4.5v7L12 20l-8.5-4.5z"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5h16v1.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 11z"/><path d="M5.5 13v8h13v-8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
 </svg>
 
 <div class="board-head">
-  <p>اتجاه بصري أنيق وهادئ: خلفية عاجية، نص بلون الإسبريسو، لمسة نحاسية واحدة، خطوط رفيعة بدل الكتل الثقيلة، وصور واقعية كبيرة. العناوين بخط نسخ أنيق والنصوص بخط Readex Pro خفيف.</p>
-  <h1>Smart Furniture — Elegant UI</h1>
+  <p>النسخة 2 بالاتجاه اللي اخترته: خلفية كريمية دافئة، الأخضر الزيتوني (Sage) كلون أساسي، البرتقالي للأزرار المهمة، بطاقات زجاجية بيضاء ناعمة بزوايا دائرية كبيرة، والمنتجات تطفو فوق قرص خفيف. في الغرفة ثلاثية الأبعاد تظهر علامات الأسعار فوق كل قطعة.</p>
+  <h1>Smart Furniture — UI v2</h1>
 </div>
-
 <div class="tokens">
-  <div class="type-spec">
-    <div class="s1">صمّم غرفتك بأثاث حقيقي</div>
-    <div class="s2">Design your room with real furniture</div>
-    <div class="s3">Readex Pro Light — نص أساسي واضح وخفيف ومريح للقراءة</div>
-  </div>
-  <div class="sw"><i style="background:#F7F4EF"></i>Ivory · background</div>
-  <div class="sw"><i style="background:#EDE8E1"></i>Stone · stage</div>
-  <div class="sw"><i style="background:#FFFDF9"></i>Paper · cards</div>
-  <div class="sw"><i style="background:#1F1B17"></i>Espresso · text</div>
-  <div class="sw"><i style="background:#8C8379"></i>Taupe · muted</div>
-  <div class="sw"><i style="background:#A47148"></i>Brass · accent</div>
-  <div class="sw"><i style="background:#5E7A63"></i>Sage · positive</div>
+  <div class="sw"><i style="background:#F3EEE5"></i>Cream · bg</div>
+  <div class="sw"><i style="background:#FFFDF9"></i>Card</div>
+  <div class="sw"><i style="background:#7D8B68"></i>Sage · brand</div>
+  <div class="sw"><i style="background:#5E6B4D"></i>Sage deep</div>
+  <div class="sw"><i style="background:#DDE3D2"></i>Sage soft</div>
+  <div class="sw"><i style="background:linear-gradient(180deg,#F6B26B,#F2994A)"></i>Orange · action</div>
+  <div class="sw"><i style="background:#2A2925"></i>Ink</div>
+  <div class="sw"><i style="background:#9C978D"></i>Muted</div>
 </div>
 
 <div class="label">Customer</div>
 <div class="row">
 
-  <!-- 1 Welcome -->
-  <div class="phone" style="background:#000">
-    <div class="img" style="position:absolute; inset:0; background-image:url('assets/render-interior.jpg'); background-position:18% center"></div>
-    <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(31,27,23,.35) 0%, rgba(31,27,23,0) 22%, rgba(247,244,239,0) 48%, rgba(247,244,239,.96) 66%, #F7F4EF 100%)"></div>
-    <div class="status light"><span>9:41</span><span class="bat"></span></div>
-    <div style="position:absolute; top:64px; right:24px; left:24px; display:flex; justify-content:space-between; align-items:center; color:#fff">
-      <span class="latin" style="font-size:22px; font-weight:600; letter-spacing:.5px">Smart Furniture</span>
-      <span class="glass" style="padding:6px 12px; border-radius:16px; font-size:12px; color:var(--espresso)">ع · FR · EN</span>
-    </div>
-    <div style="position:absolute; bottom:44px; right:24px; left:24px; display:grid; gap:16px">
-      <span class="eyebrow">تصميم داخلي · أثاث حقيقي</span>
-      <div class="serif" style="font-size:38px; line-height:1.35">غرفتك، كما ستكون<br>بأثاث تشتريه فعلًا</div>
-      <p class="muted" style="font-size:15px; line-height:1.8; font-weight:300">امسح غرفتك، حدّد ميزانيتك، ونقترح لك قطعًا حقيقية من محلات الجزائر في مكانها الصحيح.</p>
-      <div class="btn dark" style="margin-top:8px">ابدأ <svg class="icon"><use href="#i-arrow"/></svg></div>
-      <div style="text-align:center; font-size:14px; color:var(--cocoa)">لديّ حساب · <span style="color:var(--brass); font-weight:500">تسجيل الدخول</span></div>
-    </div>
-  </div>
-
-  <!-- 2 Home -->
+  <!-- Home -->
   <div class="phone">
+    <i class="bokeh" style="width:70px;height:70px;top:120px;left:-20px"></i><i class="bokeh" style="width:26px;height:26px;top:300px;left:30px;opacity:.7"></i>
     <div class="status"><span>9:41</span><span class="bat"></span></div>
-    <div class="screen" style="display:grid; gap:20px; padding-top:8px">
+    <div class="screen" style="display:grid; gap:16px; padding-top:4px">
       <div style="display:flex; justify-content:space-between; align-items:center">
-        <div><div class="muted" style="font-size:13px; font-weight:300">صباح الخير، أمينة</div><div class="serif" style="font-size:30px">اكتشف</div></div>
-        <div style="width:44px; height:44px; border-radius:22px; border:1px solid var(--hair); display:grid; place-items:center"><svg class="icon"><use href="#i-search"/></svg></div>
+        <div class="round card"><svg class="icon"><use href="#i-grid"/></svg></div>
+        <div class="round card" style="color:var(--sage-deep)"><svg class="icon"><use href="#i-scan"/></svg></div>
       </div>
-      <div style="border-radius:28px; overflow:hidden; position:relative; height:268px" class="img">
-        <div class="img" style="position:absolute; inset:0; background-image:url('assets/render-aerial.jpg')"></div>
-        <div class="glass" style="position:absolute; bottom:12px; right:12px; left:12px; border-radius:20px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center">
-          <div><div class="eyebrow" style="font-size:11px">صمّم غرفتي</div><div style="font-size:16px; font-weight:500; margin-top:2px">غرفة نوم بأثاث حقيقي</div></div>
-          <div style="width:42px; height:42px; border-radius:21px; background:var(--espresso); color:var(--ivory); display:grid; place-items:center"><svg class="icon" style="width:18px"><use href="#i-arrow"/></svg></div>
+      <div class="h1">اكتشف أثاثًا حقيقيًا<br>لغرفتك</div>
+      <div style="display:flex; gap:10px">
+        <div class="card" style="flex:1; height:50px; border-radius:18px; display:flex; align-items:center; gap:10px; padding:0 16px; color:var(--muted); font-size:14px"><svg class="icon" style="width:19px"><use href="#i-search"/></svg>ابحث عن أثاث أو متجر</div>
+        <div class="round" style="width:50px; height:50px; border-radius:18px; background:var(--sage); color:#fff"><svg class="icon"><use href="#i-filter"/></svg></div>
+      </div>
+      <div style="position:relative; height:170px; border-radius:30px; background:linear-gradient(135deg, #8E9B78, #6E7C5B); color:#fff; margin-top:14px">
+        <div style="position:absolute; top:22px; right:22px; display:grid; gap:6px; max-width:180px">
+          <div style="font-size:21px; font-weight:500; line-height:1.35">صمّم غرفتك<br>بالـ 3D</div>
+          <div style="font-size:12.5px; opacity:.85; font-weight:300">أثاث حقيقي في حدود ميزانيتك</div>
+          <div class="btn" style="height:36px; width:96px; border-radius:18px; background:rgba(255,255,255,.22); font-size:13px; margin-top:6px">ابدأ <svg class="icon" style="width:16px"><use href="#i-arrow"/></svg></div>
         </div>
+        <div class="img" style="position:absolute; left:-4px; top:-40px; width:196px; height:196px; background-image:url('assets/ph-fauteuil-santa-cruz.png'); background-size:contain; filter:drop-shadow(0 18px 18px rgba(0,0,0,.2))"></div>
       </div>
-      <div style="display:flex; gap:8px; overflow:hidden">
-        <span class="chip on">الكل</span><span class="chip">غرفة نوم</span><span class="chip">صالون</span><span class="chip">مكتب</span><span class="chip">غرفة طعام</span>
+      <div style="display:flex; justify-content:space-between">
+        <div class="tile"><div class="box card" style="background-image:url('assets/ph-canape-corniche.png')"></div>أرائك</div>
+        <div class="tile"><div class="box card" style="background-image:url('assets/ph-lit-andalous.png')"></div>أسرّة</div>
+        <div class="tile"><div class="box card" style="background-image:url('assets/ph-armoire-3p.png')"></div>خزائن</div>
+        <div class="tile"><div class="box card" style="background-image:url('assets/ph-chaise-bureau.png')"></div>مكاتب</div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:baseline"><div class="serif" style="font-size:21px">وصل حديثًا</div><span style="font-size:13px; color:var(--brass)">عرض الكل</span></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px">
-        <div><div class="img" style="height:150px; border-radius:20px; background-color:var(--stone); background-image:url('assets/canape-corniche.jpg')"></div><div style="font-size:13.5px; font-weight:500; margin-top:10px">Canapé Corniche</div><div class="price" style="font-size:18px">110 000<small>دج</small></div></div>
-        <div><div class="img" style="height:150px; border-radius:20px; background-color:var(--stone); background-image:url('assets/fauteuil-santa-cruz.jpg')"></div><div style="font-size:13.5px; font-weight:500; margin-top:10px">Fauteuil Santa Cruz</div><div class="price" style="font-size:18px">38 000<small>دج</small></div></div>
+      <div class="card" style="border-radius:26px; padding:12px; display:flex; gap:12px; align-items:center">
+        <div class="img" style="width:74px; height:74px; border-radius:20px; background-color:var(--sage-soft); background-image:url('assets/ph-commode-6t.png'); background-size:88%"></div>
+        <div style="flex:1"><div style="font-weight:500">Commode 6 tiroirs</div><div class="muted" style="font-size:12px; display:flex; gap:4px; align-items:center"><svg class="icon" style="width:13px;height:13px"><use href="#i-pin"/></svg>Constantine Bois</div><div class="price" style="font-size:17px; margin-top:4px">36 000<small>دج</small></div></div>
+        <div class="round" style="background:var(--sage-soft); color:var(--sage-deep)"><svg class="icon" style="width:19px"><use href="#i-heart"/></svg></div>
       </div>
     </div>
     <div class="tabbar glass">
-      <div class="t on"><svg class="icon"><use href="#i-home"/></svg>الرئيسية</div>
-      <div class="t"><svg class="icon"><use href="#i-store"/></svg>المتاجر</div>
-      <div class="t center"><svg class="icon"><use href="#i-cube"/></svg></div>
-      <div class="t"><svg class="icon"><use href="#i-book"/></svg>تصاميمي</div>
-      <div class="t"><svg class="icon"><use href="#i-user"/></svg>حسابي</div>
+      <div class="t on"><svg class="icon"><use href="#i-home"/></svg></div>
+      <div class="t"><svg class="icon"><use href="#i-store"/></svg></div>
+      <div class="center"><svg class="icon"><use href="#i-cube"/></svg></div>
+      <div class="t"><svg class="icon"><use href="#i-book"/></svg></div>
+      <div class="t"><svg class="icon"><use href="#i-user"/></svg></div>
     </div>
   </div>
 
-  <!-- 3 Product -->
+  <!-- 3D room with price tags -->
   <div class="phone">
-    <div class="img" style="position:absolute; top:0; left:0; right:0; height:470px; background-color:var(--stone); background-image:url('assets/canape-corniche.jpg'); background-size:cover; background-position:center 60%"></div>
-    <div class="status" style="position:relative"><span>9:41</span><span class="bat"></span></div>
-    <div style="position:absolute; top:58px; right:20px; left:20px; display:flex; justify-content:space-between">
-      <div class="glass" style="width:44px; height:44px; border-radius:22px; display:grid; place-items:center"><svg class="icon"><use href="#i-back"/></svg></div>
-      <div class="glass" style="width:44px; height:44px; border-radius:22px; display:grid; place-items:center"><svg class="icon"><use href="#i-heart"/></svg></div>
+    <div class="img" style="position:absolute; inset:0; background-image:url('assets/render-interior.jpg'); background-position:40% center"></div>
+    <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.14), transparent 25%)"></div>
+    <div class="status" style="color:#fff"><span>9:41</span><span class="bat"></span></div>
+    <div class="screen" style="display:flex; justify-content:space-between">
+      <div class="round glass"><svg class="icon"><use href="#i-back"/></svg></div>
+      <div class="glass" style="height:44px; border-radius:22px; padding:0 14px; display:flex; align-items:center; gap:8px"><span class="price">247 000<small>دج</small></span><span style="width:1px; height:18px; background:rgba(0,0,0,.12)"></span><svg class="icon" style="width:19px"><use href="#i-walk"/></svg></div>
     </div>
-    <div class="glass" style="position:absolute; top:400px; right:50%; transform:translateX(50%); padding:8px 14px; border-radius:18px; font-size:12px; display:flex; gap:6px; align-items:center"><svg class="icon" style="width:16px; height:16px"><use href="#i-cube"/></svg>اسحب للتدوير بالـ 3D</div>
-    <div style="position:absolute; top:446px; left:0; right:0; bottom:0; background:var(--ivory); border-radius:30px 30px 0 0; padding:26px 24px; display:grid; gap:14px; align-content:start">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start">
-        <div><div class="eyebrow">MEUBLES ORAN PRESTIGE</div><div class="latin" style="font-size:30px; font-weight:600; text-align:right; margin-top:4px">Canapé Corniche</div></div>
-        <div class="price" style="font-size:26px">110 000<small>دج</small></div>
-      </div>
-      <div class="hair"></div>
-      <div style="display:flex; justify-content:space-between; text-align:center">
-        <div><div class="muted" style="font-size:12px">الطول</div><div style="font-weight:500">220 سم</div></div>
-        <div style="width:1px; background:var(--hair)"></div>
-        <div><div class="muted" style="font-size:12px">العرض</div><div style="font-weight:500">90 سم</div></div>
-        <div style="width:1px; background:var(--hair)"></div>
-        <div><div class="muted" style="font-size:12px">الارتفاع</div><div style="font-weight:500">85 سم</div></div>
-      </div>
-      <div class="hair"></div>
-      <div style="display:flex; gap:12px; align-items:center"><span class="muted" style="font-size:13px">اللون</span>
-        <span style="width:28px; height:28px; border-radius:14px; background:#6E7F90; box-shadow:0 0 0 2px var(--ivory), 0 0 0 3px var(--espresso)"></span>
-        <span style="width:28px; height:28px; border-radius:14px; background:#C9B9A1"></span>
-        <span style="width:28px; height:28px; border-radius:14px; background:#7A766F"></span>
-      </div>
-      <div style="display:flex; gap:10px; margin-top:6px">
-        <div class="btn ghost" style="width:64px"><svg class="icon"><use href="#i-store"/></svg></div>
-        <div class="btn dark" style="flex:1">جرّبه في غرفتي</div>
+    <span class="pin" style="top:492px; left:96px"></span>
+    <div class="tag glass" style="top:444px; left:22px">Canapé Corniche <b>110 000</b></div>
+    <span class="pin" style="top:548px; left:200px"></span>
+    <div class="tag glass" style="top:586px; left:150px">Table basse <b>28 000</b></div>
+    <span class="pin" style="top:430px; left:340px"></span>
+    <div class="tag glass" style="top:382px; right:16px">Fauteuil <b>38 000</b></div>
+    <span class="pin" style="top:282px; left:204px"></span>
+    <div class="tag glass" style="top:236px; left:160px">Suspension <b>9 500</b></div>
+    <div class="card" style="position:absolute; bottom:24px; left:16px; right:16px; border-radius:30px; padding:12px; display:flex; gap:12px; align-items:center">
+      <div class="img" style="width:86px; height:78px; border-radius:20px; background-color:var(--cream); background-image:url('assets/ph-canape-corniche.png'); background-size:92%"></div>
+      <div style="flex:1; display:grid; gap:2px">
+        <div style="font-weight:500">Canapé Corniche</div>
+        <div class="muted" style="font-size:12px">Oran Prestige · 157 × 66 سم</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px">
+          <span class="price" style="font-size:18px">110 000<small>دج</small></span>
+          <div class="btn orange" style="height:38px; border-radius:19px; padding:0 16px; font-size:13px">استبدال</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 4 Room setup -->
+  <!-- Product -->
   <div class="phone">
+    <i class="bokeh" style="width:90px;height:90px;top:160px;right:-30px"></i><i class="bokeh" style="width:30px;height:30px;top:90px;left:50px"></i>
     <div class="status"><span>9:41</span><span class="bat"></span></div>
-    <div class="screen" style="display:grid; gap:18px; padding-top:6px">
-      <div style="display:flex; justify-content:space-between; align-items:center"><span class="muted" style="font-size:13px">الخطوة 1 من 3</span><svg class="icon"><use href="#i-back"/></svg></div>
-      <div class="serif" style="font-size:30px; line-height:1.4">غرفتك</div>
-      <div style="display:flex; gap:4px"><i style="flex:1; height:3px; border-radius:2px; background:var(--espresso)"></i><i style="flex:1; height:3px; border-radius:2px; background:var(--hair)"></i><i style="flex:1; height:3px; border-radius:2px; background:var(--hair)"></i></div>
-      <div style="background:var(--paper); border:1px solid var(--hair); border-radius:24px; padding:16px; display:flex; gap:14px; align-items:center">
-        <div style="width:46px; height:46px; border-radius:23px; background:var(--brass-soft); color:var(--brass); display:grid; place-items:center"><svg class="icon"><use href="#i-camera"/></svg></div>
-        <div style="flex:1"><div style="font-weight:500">مسح الغرفة تلقائيًا</div><div class="muted" style="font-size:12.5px; font-weight:300">الأبعاد والأبواب والنوافذ بـ LiDAR</div></div>
-        <svg class="icon" style="color:var(--taupe)"><use href="#i-arrow"/></svg>
+    <div class="screen" style="display:flex; justify-content:space-between">
+      <div class="round card"><svg class="icon"><use href="#i-back"/></svg></div>
+      <div class="round card" style="color:var(--orange)"><svg class="icon"><use href="#i-heart"/></svg></div>
+    </div>
+    <div class="disc" style="width:300px; height:84px; left:45px; top:330px"></div>
+    <div style="position:absolute; left:50%; transform:translateX(-50%); top:336px; width:280px; height:76px; border-radius:50%; border:1.5px solid rgba(125,139,104,.35)"></div>
+    <div class="img" style="position:absolute; left:40px; right:40px; top:96px; height:288px; background-image:url('assets/ph-fauteuil-santa-cruz.png'); background-size:contain; background-position:center bottom; filter:drop-shadow(0 22px 18px rgba(80,60,30,.18))"></div>
+    <div class="glass" style="position:absolute; top:398px; left:50%; transform:translateX(-50%); padding:5px 12px; border-radius:12px; font-size:12px; font-weight:500; display:flex; gap:4px; align-items:center; direction:ltr"><svg class="icon" style="width:14px;height:14px"><use href="#i-rotate"/></svg>360° · 3D</div>
+    <div class="card" style="position:absolute; left:14px; right:14px; bottom:14px; border-radius:36px; padding:22px; display:grid; gap:12px">
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <div style="display:flex; gap:10px"><span class="swatch on" style="background:#C79A6B"></span><span class="swatch" style="background:#A9B08F"></span><span class="swatch" style="background:#D9C7A7"></span><span class="swatch" style="background:#7E8A98"></span></div>
+        <div style="display:flex; align-items:center; gap:14px; background:var(--cream); border-radius:16px; padding:6px 12px; font-weight:500">+<span>1</span>−</div>
       </div>
-      <div style="background:var(--paper); border:1px solid var(--hair); border-radius:24px; padding:18px">
-        <svg viewBox="0 0 300 230" style="width:100%">
-          <rect x="30" y="20" width="240" height="190" fill="#F3EEE7" stroke="#1F1B17" stroke-width="3"/>
-          <line x1="200" y1="210" x2="247" y2="210" stroke="#F3EEE7" stroke-width="5"/>
-          <path d="M200 210 A47 47 0 0 1 247 163" fill="none" stroke="#A47148" stroke-width="1.2" stroke-dasharray="3 3"/>
-          <line x1="200" y1="210" x2="200" y2="163" stroke="#A47148" stroke-width="1.5"/>
-          <line x1="270" y1="80" x2="270" y2="155" stroke="#F3EEE7" stroke-width="5"/>
-          <line x1="270" y1="80" x2="270" y2="155" stroke="#7FA4C2" stroke-width="5" stroke-linecap="round"/>
-          <line x1="80" y1="20" x2="140" y2="20" stroke="#F3EEE7" stroke-width="5"/>
-          <line x1="80" y1="20" x2="140" y2="20" stroke="#7FA4C2" stroke-width="5" stroke-linecap="round"/>
-          <text x="150" y="12" text-anchor="middle" font-size="11" fill="#8C8379" font-family="Readex">460 سم</text>
-          <text x="20" y="118" text-anchor="middle" font-size="11" fill="#8C8379" font-family="Readex" transform="rotate(-90 20 118)">380 سم</text>
-        </svg>
+      <div style="color:var(--orange); font-size:13px; font-weight:500">Meubles Oran Prestige</div>
+      <div style="font-size:22px; font-weight:500; direction:ltr; text-align:right">Fauteuil Santa Cruz</div>
+      <div class="muted" style="font-size:13px; line-height:1.8; font-weight:300">فوتاي مريح بجلد طبيعي وإطار من خشب البلوط. الأبعاد الحقيقية 82 × 99 × 102 سم، وجاهز للتجربة في غرفتك بالـ 3D.</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px">
+        <div><div class="muted" style="font-size:12px">المجموع</div><div class="price" style="font-size:24px">38 000<small>دج</small></div></div>
+        <div class="btn orange" style="width:176px"><svg class="icon" style="width:19px"><use href="#i-cube"/></svg>جرّبه في غرفتي</div>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px">
-        <div style="border-bottom:1px solid var(--espresso); padding-bottom:6px"><div class="muted" style="font-size:11.5px">الطول</div><div style="font-size:18px; font-weight:500">460 <span class="muted" style="font-size:12px">سم</span></div></div>
-        <div style="border-bottom:1px solid var(--hair); padding-bottom:6px"><div class="muted" style="font-size:11.5px">العرض</div><div style="font-size:18px; font-weight:500">380 <span class="muted" style="font-size:12px">سم</span></div></div>
-        <div style="border-bottom:1px solid var(--hair); padding-bottom:6px"><div class="muted" style="font-size:11.5px">الارتفاع</div><div style="font-size:18px; font-weight:500">280 <span class="muted" style="font-size:12px">سم</span></div></div>
+    </div>
+  </div>
+
+  <!-- Design my room: budget & stores -->
+  <div class="phone">
+    <i class="bokeh" style="width:60px;height:60px;top:110px;left:20px"></i>
+    <div class="status"><span>9:41</span><span class="bat"></span></div>
+    <div class="screen" style="display:grid; gap:16px; padding-top:4px">
+      <div style="display:flex; justify-content:space-between; align-items:center"><div class="round card"><svg class="icon"><use href="#i-back"/></svg></div><span class="muted" style="font-size:13px">الخطوة 2 من 3</span></div>
+      <div class="h1">صمّم غرفتي</div>
+      <div class="card" style="border-radius:28px; padding:12px; display:flex; gap:12px; align-items:center">
+        <div class="img" style="width:92px; height:80px; border-radius:20px; background-color:#E5E9EC; background-image:url('assets/render-aerial.jpg'); background-size:130%"></div>
+        <div style="flex:1"><div style="font-weight:500">Chambre scannée</div><div class="muted" style="font-size:12px">460 × 380 × 280 سم · باب ونافذتان</div><div style="display:flex; gap:4px; margin-top:6px"><span style="width:16px;height:16px;border-radius:6px;background:#95C9A6"></span><span style="width:16px;height:16px;border-radius:6px;background:#B88150"></span></div></div>
       </div>
-      <div style="display:flex; gap:8px"><span class="chip" style="display:flex; gap:6px; align-items:center"><svg class="icon" style="width:16px;height:16px"><use href="#i-door"/></svg>باب</span><span class="chip" style="display:flex; gap:6px; align-items:center"><svg class="icon" style="width:16px;height:16px"><use href="#i-window"/></svg>نافذة</span><span class="chip" style="display:flex; gap:6px; align-items:center; color:var(--sage)"><svg class="icon" style="width:16px;height:16px"><use href="#i-check"/></svg>الألوان من الصور</span></div>
-      <div class="btn dark">متابعة</div>
+      <div class="card" style="border-radius:28px; padding:20px; display:grid; gap:14px">
+        <div style="display:flex; justify-content:space-between"><span style="font-weight:500">الميزانية</span><span class="muted" style="font-size:12px">لن نتجاوزها</span></div>
+        <div class="price" style="font-size:38px; text-align:center">250 000<small>دج</small></div>
+        <div style="position:relative; height:26px">
+          <div style="position:absolute; top:11px; left:0; right:0; height:5px; border-radius:3px; background:var(--sage-soft)"></div>
+          <div style="position:absolute; top:11px; right:0; width:48%; height:5px; border-radius:3px; background:var(--sage)"></div>
+          <div style="position:absolute; top:1px; right:calc(48% - 12px); width:24px; height:24px; border-radius:12px; background:#fff; box-shadow:0 4px 10px rgba(0,0,0,.18); border:5px solid var(--sage)"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px" class="muted"><span>500 000</span><span>50 000</span></div>
+      </div>
+      <div style="font-weight:500">المتاجر</div>
+      <div style="display:flex; gap:10px">
+        <div class="card" style="flex:1; border-radius:22px; padding:12px; display:grid; justify-items:center; gap:6px; outline:2px solid var(--sage)"><div class="img" style="width:44px;height:44px;border-radius:14px;background-image:url('assets/demo-logo.png')"></div><span style="font-size:12px; font-weight:500">Meubles Demo</span></div>
+        <div class="card" style="flex:1; border-radius:22px; padding:12px; display:grid; justify-items:center; gap:6px; outline:2px solid var(--sage)"><div class="img" style="width:44px;height:44px;border-radius:14px;background-image:url('assets/oran-logo.png')"></div><span style="font-size:12px; font-weight:500">Oran Prestige</span></div>
+        <div class="card" style="flex:1; border-radius:22px; padding:12px; display:grid; justify-items:center; gap:6px"><div class="img" style="width:44px;height:44px;border-radius:14px;background-image:url('assets/cirta-logo.png')"></div><span style="font-size:12px; font-weight:500">Constantine</span></div>
+      </div>
+      <div class="btn orange" style="margin-top:4px"><svg class="icon"><use href="#i-sparkle"/></svg>أنشئ التصميم</div>
     </div>
   </div>
 </div>
 
 <div class="row">
-  <!-- 5 Budget & stores -->
+  <!-- Results -->
   <div class="phone">
+    <i class="bokeh" style="width:80px;height:80px;top:80px;right:-20px"></i>
     <div class="status"><span>9:41</span><span class="bat"></span></div>
-    <div class="screen" style="display:grid; gap:22px; padding-top:6px">
-      <div style="display:flex; justify-content:space-between; align-items:center"><span class="muted" style="font-size:13px">الخطوة 2 من 3</span><svg class="icon"><use href="#i-back"/></svg></div>
-      <div class="serif" style="font-size:30px">ميزانيتك</div>
-      <div style="text-align:center; padding:18px 0 6px">
-        <div class="price" style="font-size:54px; font-weight:500">250 000<small style="font-size:16px">دج</small></div>
-        <div class="muted" style="font-size:13px; font-weight:300; margin-top:4px">لن نتجاوز هذا المبلغ أبدًا</div>
-      </div>
-      <div style="position:relative; height:28px">
-        <div style="position:absolute; top:13px; left:0; right:0; height:2px; background:var(--hair)"></div>
-        <div style="position:absolute; top:13px; right:0; width:46%; height:2px; background:var(--brass)"></div>
-        <div style="position:absolute; top:3px; right:calc(46% - 11px); width:22px; height:22px; border-radius:11px; background:var(--paper); border:1px solid var(--hair); box-shadow:0 4px 12px rgba(31,27,23,.15)"></div>
-      </div>
-      <div class="hair"></div>
-      <div style="display:flex; justify-content:space-between; align-items:center"><div class="serif" style="font-size:21px">المتاجر</div><span class="chip on" style="font-size:12px">عدة متاجر</span></div>
-      <div style="display:grid; gap:10px">
-        <div style="display:flex; gap:12px; align-items:center; padding:12px; background:var(--paper); border:1px solid var(--hair); border-radius:20px"><div class="img" style="width:44px; height:44px; border-radius:14px; background-image:url('assets/demo-logo.png')"></div><div style="flex:1"><div style="font-weight:500">Meubles Demo</div><div class="muted" style="font-size:12px">الجزائر · 4 منتجات</div></div><span style="width:24px; height:24px; border-radius:12px; background:var(--espresso); color:var(--ivory); display:grid; place-items:center"><svg class="icon" style="width:14px; height:14px; stroke-width:2.2"><use href="#i-check"/></svg></span></div>
-        <div style="display:flex; gap:12px; align-items:center; padding:12px; background:var(--paper); border:1px solid var(--hair); border-radius:20px"><div class="img" style="width:44px; height:44px; border-radius:14px; background-image:url('assets/oran-logo.png')"></div><div style="flex:1"><div style="font-weight:500">Oran Prestige</div><div class="muted" style="font-size:12px">وهران · 4 منتجات</div></div><span style="width:24px; height:24px; border-radius:12px; background:var(--espresso); color:var(--ivory); display:grid; place-items:center"><svg class="icon" style="width:14px; height:14px; stroke-width:2.2"><use href="#i-check"/></svg></span></div>
-        <div style="display:flex; gap:12px; align-items:center; padding:12px; background:var(--paper); border:1px solid var(--hair); border-radius:20px"><div class="img" style="width:44px; height:44px; border-radius:14px; background-image:url('assets/cirta-logo.png')"></div><div style="flex:1"><div style="font-weight:500">Constantine Bois</div><div class="muted" style="font-size:12px">قسنطينة · 7 منتجات</div></div><span style="width:24px; height:24px; border-radius:12px; border:1px solid var(--hair)"></span></div>
-      </div>
-      <div class="btn dark" style="margin-top:4px"><svg class="icon"><use href="#i-sparkle"/></svg>أنشئ التصميم</div>
-    </div>
-  </div>
-
-  <!-- 6 Results -->
-  <div class="phone">
-    <div class="status"><span>9:41</span><span class="bat"></span></div>
-    <div class="screen" style="display:grid; gap:18px; padding-top:6px">
-      <div style="display:flex; justify-content:space-between; align-items:center"><span class="muted" style="font-size:13px">3 اقتراحات</span><svg class="icon"><use href="#i-back"/></svg></div>
-      <div class="serif" style="font-size:30px">تصميمك جاهز</div>
-      <div style="background:var(--paper); border:1px solid var(--hair); border-radius:28px; overflow:hidden">
-        <div class="img" style="height:236px; background-image:url('assets/render-aerial.jpg')"></div>
+    <div class="screen" style="display:grid; gap:16px; padding-top:4px">
+      <div style="display:flex; justify-content:space-between; align-items:center"><div class="round card"><svg class="icon"><use href="#i-back"/></svg></div><span class="muted" style="font-size:13px">3 اقتراحات</span></div>
+      <div class="h1">تصميمك جاهز</div>
+      <div class="card" style="border-radius:32px; overflow:hidden">
+        <div class="img" style="height:250px; background-color:#E5E9EC; background-image:url('assets/render-aerial.jpg'); background-size:118%"></div>
         <div style="padding:18px; display:grid; gap:12px">
-          <div style="display:flex; justify-content:space-between; align-items:center"><div><div class="eyebrow">متوازن</div><div style="font-weight:500; font-size:16px">غرفة النوم · 6 قطع</div></div><div class="price">247 000<small>دج</small></div></div>
-          <div style="height:2px; background:var(--hair); border-radius:2px"><div style="width:98.8%; height:2px; background:var(--sage)"></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center"><div><span style="font-size:12px; padding:4px 10px; border-radius:10px; background:var(--sage-soft); color:var(--sage-deep); font-weight:500">متوازن</span><div style="font-weight:500; margin-top:8px">غرفة الجلوس · 6 قطع</div></div><div class="price" style="font-size:24px">247 000<small>دج</small></div></div>
+          <div style="height:6px; background:var(--sage-soft); border-radius:3px"><div style="width:98.8%; height:6px; border-radius:3px; background:var(--sage)"></div></div>
           <div class="muted" style="font-size:12.5px">المتبقي 3 000 دج · من متجرين</div>
           <div style="display:flex; gap:6px">
-            <div class="img" style="width:44px; height:44px; border-radius:12px; background-color:var(--stone); background-image:url('assets/lit-andalous.jpg')"></div>
-            <div class="img" style="width:44px; height:44px; border-radius:12px; background-color:var(--stone); background-image:url('assets/armoire-3p.jpg')"></div>
-            <div class="img" style="width:44px; height:44px; border-radius:12px; background-color:var(--stone); background-image:url('assets/commode-6t.jpg')"></div>
-            <div class="img" style="width:44px; height:44px; border-radius:12px; background-color:var(--stone); background-image:url('assets/etagere.jpg')"></div>
-            <div class="img" style="width:44px; height:44px; border-radius:12px; background-color:var(--stone); background-image:url('assets/chevet.jpg')"></div>
+            <div class="img" style="width:46px; height:46px; border-radius:14px; background-color:var(--cream); background-image:url('assets/ph-canape-corniche.png'); background-size:86%"></div>
+            <div class="img" style="width:46px; height:46px; border-radius:14px; background-color:var(--cream); background-image:url('assets/ph-fauteuil-santa-cruz.png'); background-size:86%"></div>
+            <div class="img" style="width:46px; height:46px; border-radius:14px; background-color:var(--cream); background-image:url('assets/ph-table-basse-marbre.png'); background-size:86%"></div>
+            <div class="img" style="width:46px; height:46px; border-radius:14px; background-color:var(--cream); background-image:url('assets/ph-lounge.png'); background-size:86%"></div>
+            <div class="img" style="width:46px; height:46px; border-radius:14px; background-color:var(--cream); background-image:url('assets/ph-plant-tall.png'); background-size:86%"></div>
           </div>
-          <div style="display:flex; gap:10px"><div class="btn ghost" style="flex:1; height:48px">حفظ</div><div class="btn dark" style="flex:1.6; height:48px"><svg class="icon" style="width:18px"><use href="#i-cube"/></svg>افتح بالـ 3D</div></div>
+          <div style="display:flex; gap:10px"><div class="btn white" style="flex:1; height:50px">حفظ</div><div class="btn orange" style="flex:1.7; height:50px"><svg class="icon" style="width:19px"><use href="#i-cube"/></svg>افتح بالـ 3D</div></div>
         </div>
       </div>
-      <div style="display:flex; justify-content:space-between; padding:14px 16px; border:1px solid var(--hair); border-radius:20px; align-items:center"><span><span class="eyebrow" style="margin-inline-end:8px">اقتصادي</span>5 قطع</span><span class="price" style="font-size:18px">186 000<small>دج</small></span></div>
     </div>
   </div>
 
-  <!-- 7 3D room -->
-  <div class="phone" style="background:var(--stone)">
-    <div class="img" style="position:absolute; inset:0; background-image:url('assets/room-wide.jpg'); background-size:cover; background-position:center"></div>
-    <div class="status" style="position:relative"><span>9:41</span><span class="bat"></span></div>
-    <div class="glass" style="position:absolute; top:56px; right:16px; left:16px; border-radius:24px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center">
-      <div><div class="price" style="font-size:22px">247 000<small>دج</small></div><div style="width:150px; height:2px; background:var(--hair); margin:6px 0 4px"><div style="width:98.8%; height:2px; background:var(--sage)"></div></div><div class="muted" style="font-size:11.5px">المتبقي 3 000 دج</div></div>
-      <div style="display:flex; gap:4px">
-        <span style="width:38px; height:38px; border-radius:19px; display:grid; place-items:center; color:var(--taupe)"><svg class="icon" style="width:19px"><use href="#i-rotate"/></svg></span>
-        <span style="width:38px; height:38px; border-radius:19px; display:grid; place-items:center"><svg class="icon" style="width:19px"><use href="#i-walk"/></svg></span>
-        <span style="width:38px; height:38px; border-radius:19px; display:grid; place-items:center; background:var(--espresso); color:var(--ivory)"><svg class="icon" style="width:18px"><use href="#i-sparkle"/></svg></span>
-      </div>
-    </div>
-    <div class="glass" style="position:absolute; bottom:24px; right:16px; left:16px; border-radius:26px; padding:14px">
-      <div style="display:flex; gap:12px; align-items:center">
-        <div class="img" style="width:58px; height:58px; border-radius:16px; background-color:var(--stone); background-image:url('assets/lit-andalous.jpg')"></div>
-        <div style="flex:1"><div style="font-weight:500">Lit double Andalous</div><div class="muted" style="font-size:12px">Meubles Demo · 200 × 160 × 110 سم</div></div>
-        <div class="price" style="font-size:19px">85 000<small>دج</small></div>
-      </div>
-      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; font-size:12.5px">
-        <div style="padding:10px 0; border-radius:16px; background:rgba(255,253,249,.8); display:grid; justify-items:center; gap:4px"><svg class="icon" style="width:19px"><use href="#i-rotate"/></svg>تدوير</div>
-        <div style="padding:10px 0; border-radius:16px; background:rgba(255,253,249,.8); display:grid; justify-items:center; gap:4px"><svg class="icon" style="width:19px"><use href="#i-swap"/></svg>استبدال</div>
-        <div style="padding:10px 0; border-radius:16px; background:rgba(255,253,249,.8); display:grid; justify-items:center; gap:4px; color:var(--clay)"><svg class="icon" style="width:19px"><use href="#i-trash"/></svg>حذف</div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 8 Realistic photo -->
-  <div class="phone" style="background:#000">
-    <div class="img" style="position:absolute; inset:0; background-image:url('assets/render-interior.jpg')"></div>
-    <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 20%, rgba(0,0,0,0) 70%, rgba(0,0,0,.45))"></div>
-    <div class="status light" style="position:relative"><span>9:41</span><span class="bat"></span></div>
-    <div style="position:absolute; top:58px; right:20px; left:20px; display:flex; justify-content:space-between; align-items:center; color:#fff">
-      <span class="glass" style="padding:7px 12px; border-radius:16px; font-size:12px; color:var(--espresso); display:flex; gap:6px; align-items:center"><svg class="icon" style="width:15px; height:15px"><use href="#i-sparkle"/></svg>صورة واقعية</span>
-      <span class="glass" style="width:42px; height:42px; border-radius:21px; display:grid; place-items:center; color:var(--espresso)"><svg class="icon"><use href="#i-back"/></svg></span>
-    </div>
-    <div style="position:absolute; bottom:30px; right:20px; left:20px; color:#fff; display:grid; gap:14px">
-      <div class="serif" style="font-size:26px">غرفة النوم · متوازن</div>
-      <div style="font-size:13px; opacity:.85; font-weight:300">نفس القطع ونفس الأماكن التي اخترتها، بإضاءة النهار من نافذتك.</div>
-      <div style="display:flex; gap:10px">
-        <div class="btn glass" style="flex:1; color:var(--espresso)"><svg class="icon"><use href="#i-share"/></svg>مشاركة</div>
-        <div class="btn" style="flex:1.4; background:var(--ivory); color:var(--espresso)">إرسال طلب شراء</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="label">Merchant</div>
-<div class="row">
-  <!-- 9 Merchant dashboard -->
+  <!-- Realistic photo -->
   <div class="phone">
-    <div class="status"><span>9:41</span><span class="bat"></span></div>
-    <div class="screen" style="display:grid; gap:20px; padding-top:6px">
-      <div style="display:flex; gap:12px; align-items:center">
-        <div class="img" style="width:48px; height:48px; border-radius:16px; background-image:url('assets/oran-logo.png')"></div>
-        <div style="flex:1"><div class="muted" style="font-size:12.5px">لوحة التحكم</div><div class="serif" style="font-size:22px">Oran Prestige</div></div>
-      </div>
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; border:1px solid var(--hair); border-radius:24px; background:var(--paper)">
-        <div style="padding:16px; text-align:center"><div class="price" style="font-size:30px; font-weight:500">4</div><div class="muted" style="font-size:12px">منتجات</div></div>
-        <div style="padding:16px; text-align:center; border-inline:1px solid var(--hair)"><div class="price" style="font-size:30px; font-weight:500">4</div><div class="muted" style="font-size:12px">منشورة</div></div>
-        <div style="padding:16px; text-align:center"><div class="price" style="font-size:30px; font-weight:500; color:var(--brass)">2</div><div class="muted" style="font-size:12px">طلبات جديدة</div></div>
-      </div>
-      <div style="border-radius:28px; padding:20px; background:var(--espresso); color:var(--ivory); display:flex; gap:16px; align-items:center">
-        <div style="flex:1; display:grid; gap:10px">
-          <span class="eyebrow" style="color:#D7B48F">سكان ثلاثي الأبعاد</span>
-          <div class="serif" style="font-size:22px; line-height:1.45">صوّر قطعة جديدة، ونحوّلها إلى 3D</div>
-          <div class="btn" style="background:var(--ivory); color:var(--espresso); width:140px; height:44px; font-size:14px; margin-top:4px"><svg class="icon" style="width:18px"><use href="#i-camera"/></svg>ابدأ السكان</div>
-        </div>
-        <div class="img" style="width:112px; height:132px; border-radius:20px; background-color:var(--stone); background-image:url('assets/fauteuil-santa-cruz.jpg')"></div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:baseline"><div class="serif" style="font-size:21px">آخر الطلبات</div><span style="font-size:13px; color:var(--brass)">الكل</span></div>
-      <div style="display:grid; gap:10px">
-        <div style="display:flex; gap:12px; align-items:center; padding:14px; border:1px solid var(--hair); border-radius:20px; background:var(--paper)"><div style="width:40px; height:40px; border-radius:20px; background:var(--brass-soft); color:var(--brass); display:grid; place-items:center; font-weight:500">أ</div><div style="flex:1"><div style="font-weight:500">أمينة ب.</div><div class="muted" style="font-size:12px">Canapé Corniche · Table basse</div></div><span style="font-size:11.5px; padding:4px 10px; border-radius:12px; background:var(--brass-soft); color:var(--brass)">جديد</span></div>
-        <div style="display:flex; gap:12px; align-items:center; padding:14px; border:1px solid var(--hair); border-radius:20px; background:var(--paper)"><div style="width:40px; height:40px; border-radius:20px; background:#E4EAE3; color:var(--sage); display:grid; place-items:center; font-weight:500">ك</div><div style="flex:1"><div style="font-weight:500">كريم م.</div><div class="muted" style="font-size:12px">Fauteuil Santa Cruz ×2</div></div><span style="font-size:11.5px; padding:4px 10px; border-radius:12px; background:#E4EAE3; color:var(--sage)">مؤكد</span></div>
+    <div class="img" style="position:absolute; inset:0; background-image:url('assets/render-interior.jpg'); background-position:20% center"></div>
+    <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.18), transparent 22%)"></div>
+    <div class="status" style="color:#fff"><span>9:41</span><span class="bat"></span></div>
+    <div class="screen" style="display:flex; justify-content:space-between"><div class="round glass"><svg class="icon"><use href="#i-back"/></svg></div><div class="glass" style="height:44px; border-radius:22px; padding:0 14px; display:flex; gap:6px; align-items:center; font-size:13px; font-weight:500"><svg class="icon" style="width:17px; color:var(--orange)"><use href="#i-sparkle"/></svg>صورة واقعية</div></div>
+    <div class="card" style="position:absolute; bottom:16px; left:14px; right:14px; border-radius:34px; padding:20px; display:grid; gap:12px">
+      <div style="font-size:19px; font-weight:500">هكذا ستبدو غرفتك</div>
+      <div class="muted" style="font-size:13px; line-height:1.7; font-weight:300">نفس القطع الحقيقية ونفس الأماكن، بإضاءة النهار من نافذتك.</div>
+      <div style="display:flex; justify-content:space-between; align-items:center">
+        <div><div class="muted" style="font-size:12px">6 قطع من متجرين</div><div class="price" style="font-size:22px">247 000<small>دج</small></div></div>
+        <div class="btn orange" style="width:160px"><svg class="icon" style="width:19px"><use href="#i-bag"/></svg>اطلب الآن</div>
       </div>
     </div>
   </div>
 
-  <!-- 10 Scan review -->
+  <!-- Merchant dashboard -->
   <div class="phone">
+    <i class="bokeh" style="width:70px;height:70px;top:140px;left:-10px"></i>
     <div class="status"><span>9:41</span><span class="bat"></span></div>
-    <div class="screen" style="display:grid; gap:18px; padding-top:6px">
-      <div style="display:flex; justify-content:space-between; align-items:center"><span class="muted" style="font-size:13px">مراجعة السكان</span><svg class="icon"><use href="#i-back"/></svg></div>
-      <div class="serif" style="font-size:28px">Fauteuil Santa Cruz</div>
-      <div style="display:flex; gap:4px"><i style="flex:1; height:3px; border-radius:2px; background:var(--espresso)"></i><i style="flex:1; height:3px; border-radius:2px; background:var(--espresso)"></i><i style="flex:1; height:3px; border-radius:2px; background:var(--espresso)"></i><i style="flex:1; height:3px; border-radius:2px; background:var(--espresso)"></i><i style="flex:1; height:3px; border-radius:2px; background:var(--brass)"></i></div>
-      <div style="position:relative; height:300px; border-radius:28px; overflow:hidden; background:radial-gradient(circle at 50% 40%, #FFFDF9, #E9E3DA)">
-        <div class="img" style="position:absolute; inset:20px; background-size:contain; background-repeat:no-repeat; background-position:center; background-image:url('assets/fauteuil-santa-cruz.jpg'); mix-blend-mode:multiply"></div>
-        <div class="glass" style="position:absolute; bottom:12px; right:50%; transform:translateX(50%); padding:7px 14px; border-radius:16px; font-size:12px; white-space:nowrap">85 × 80 × 90 سم · مقاسة من النموذج</div>
+    <div class="screen" style="display:grid; gap:16px; padding-top:4px">
+      <div style="display:flex; gap:12px; align-items:center"><div class="img" style="width:50px; height:50px; border-radius:18px; background-image:url('assets/oran-logo.png')"></div><div style="flex:1"><div class="muted" style="font-size:12.5px">التاجر</div><div style="font-weight:500; font-size:19px">Oran Prestige</div></div><div class="round card"><svg class="icon"><use href="#i-dots"/></svg></div></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px">
+        <div style="border-radius:26px; padding:18px; background:linear-gradient(135deg,#8E9B78,#6E7C5B); color:#fff"><div style="font-size:12.5px; opacity:.85">طلبات جديدة</div><div style="font-size:34px; font-weight:500">2</div><div style="font-size:12px; opacity:.85">+1 اليوم</div></div>
+        <div class="card" style="border-radius:26px; padding:18px"><div class="muted" style="font-size:12.5px">منتجات منشورة</div><div style="font-size:34px; font-weight:500">4</div><div class="muted" style="font-size:12px">كلها بالـ 3D</div></div>
       </div>
-      <div style="display:grid; gap:10px; padding:16px; border:1px solid var(--hair); border-radius:22px; background:var(--paper)">
-        <div style="display:flex; gap:8px; align-items:center; color:var(--sage); font-weight:500"><svg class="icon" style="width:19px"><use href="#i-check"/></svg>الأبعاد مطابقة للمنتج</div>
-        <div style="display:flex; justify-content:space-between; font-size:13.5px"><span class="muted">الطول</span><span>85 سم <span class="muted">(+0.4%)</span></span></div>
-        <div style="display:flex; justify-content:space-between; font-size:13.5px"><span class="muted">العرض</span><span>80 سم <span class="muted">(−0.6%)</span></span></div>
-        <div style="display:flex; justify-content:space-between; font-size:13.5px"><span class="muted">الارتفاع</span><span>90 سم <span class="muted">(+0.2%)</span></span></div>
+      <div class="card" style="border-radius:30px; padding:18px; display:flex; gap:12px; align-items:center">
+        <div style="flex:1; display:grid; gap:6px"><div style="font-weight:500; font-size:17px">صوّر منتجًا جديدًا</div><div class="muted" style="font-size:12.5px; line-height:1.6">20 صورة أو فيديو حوله، ونحوّله إلى نموذج 3D بأبعاده الحقيقية.</div><div class="btn orange" style="height:42px; width:140px; font-size:13.5px; margin-top:6px"><svg class="icon" style="width:18px"><use href="#i-camera"/></svg>ابدأ السكان</div></div>
+        <div class="img" style="width:110px; height:120px; background-image:url('assets/ph-canape-corniche.png'); background-size:contain"></div>
       </div>
-      <div style="display:flex; gap:8px"><span class="chip">قلب</span><span class="chip">تدوير ربع</span><span class="chip">الأمام/الخلف</span></div>
-      <div style="display:flex; gap:10px"><div class="btn ghost" style="width:96px">رفض</div><div class="btn dark" style="flex:1"><svg class="icon"><use href="#i-check"/></svg>اعتماد النموذج</div></div>
+      <div style="font-weight:500">آخر الطلبات</div>
+      <div class="card" style="border-radius:24px; padding:12px; display:flex; gap:12px; align-items:center"><div class="img" style="width:54px;height:54px;border-radius:16px;background-color:var(--cream);background-image:url('assets/ph-canape-corniche.png');background-size:90%"></div><div style="flex:1"><div style="font-weight:500">أمينة ب. · Canapé Corniche</div><div class="muted" style="font-size:12px">منذ ساعة · 110 000 دج</div></div><span style="font-size:11.5px; padding:5px 10px; border-radius:10px; background:#FDEBD8; color:#D9792A; font-weight:500">جديد</span></div>
+      <div class="card" style="border-radius:24px; padding:12px; display:flex; gap:12px; align-items:center"><div class="img" style="width:54px;height:54px;border-radius:16px;background-color:var(--cream);background-image:url('assets/ph-fauteuil-santa-cruz.png');background-size:90%"></div><div style="flex:1"><div style="font-weight:500">كريم م. · Fauteuil ×2</div><div class="muted" style="font-size:12px">أمس · 76 000 دج</div></div><span style="font-size:11.5px; padding:5px 10px; border-radius:10px; background:var(--sage-soft); color:var(--sage-deep); font-weight:500">مؤكد</span></div>
+    </div>
+  </div>
+
+  <!-- Scan review -->
+  <div class="phone">
+    <i class="bokeh" style="width:90px;height:90px;top:200px;right:-30px"></i>
+    <div class="status"><span>9:41</span><span class="bat"></span></div>
+    <div class="screen" style="display:flex; justify-content:space-between; align-items:center"><div class="round card"><svg class="icon"><use href="#i-back"/></svg></div><span class="muted" style="font-size:13px">مراجعة النموذج</span></div>
+    <div class="disc" style="width:300px; height:84px; left:45px; top:330px"></div>
+    <div style="position:absolute; left:50%; transform:translateX(-50%); top:336px; width:280px; height:76px; border-radius:50%; border:1.5px dashed rgba(125,139,104,.5)"></div>
+    <div class="img" style="position:absolute; left:40px; right:40px; top:100px; height:282px; background-image:url('assets/ph-canape-corniche.png'); background-size:contain; background-position:center bottom; filter:drop-shadow(0 20px 16px rgba(80,60,30,.18))"></div>
+    <div class="glass" style="position:absolute; top:398px; left:50%; transform:translateX(-50%); padding:5px 12px; border-radius:12px; font-size:12px; font-weight:500">157 × 66 × 80 سم · مقاسة</div>
+    <div class="card" style="position:absolute; left:14px; right:14px; bottom:14px; border-radius:36px; padding:22px; display:grid; gap:12px">
+      <div style="display:flex; gap:8px; align-items:center; color:var(--sage-deep); font-weight:500"><span class="round" style="width:30px;height:30px;background:var(--sage-soft)"><svg class="icon" style="width:17px"><use href="#i-check"/></svg></span>الأبعاد مطابقة للمنتج (±1%)</div>
+      <div style="font-size:21px; font-weight:500; direction:ltr; text-align:right">Canapé Corniche</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center">
+        <div style="background:var(--cream); border-radius:16px; padding:10px"><div class="muted" style="font-size:11.5px">الطول</div><div style="font-weight:500">157</div></div>
+        <div style="background:var(--cream); border-radius:16px; padding:10px"><div class="muted" style="font-size:11.5px">العرض</div><div style="font-weight:500">66</div></div>
+        <div style="background:var(--cream); border-radius:16px; padding:10px"><div class="muted" style="font-size:11.5px">الارتفاع</div><div style="font-weight:500">80</div></div>
+      </div>
+      <div style="display:flex; gap:8px; font-size:12.5px"><span style="padding:7px 12px; border-radius:12px; background:var(--cream)">قلب</span><span style="padding:7px 12px; border-radius:12px; background:var(--cream)">تدوير ربع</span><span style="padding:7px 12px; border-radius:12px; background:var(--cream)">الأمام/الخلف</span></div>
+      <div style="display:flex; gap:10px"><div class="btn white" style="width:96px">رفض</div><div class="btn orange" style="flex:1"><svg class="icon"><use href="#i-check"/></svg>اعتماد ونشر</div></div>
     </div>
   </div>
 </div>

@@ -124,6 +124,65 @@ def wood_floor(color):
     return m
 
 
+def image_node(nt, path, non_color=False):
+    n = nt.nodes.new('ShaderNodeTexImage')
+    n.image = bpy.data.images.load(path, check_existing=True)
+    if non_color:
+        n.image.colorspace_settings.name = 'Non-Color'
+    n.projection = 'BOX'
+    n.projection_blend = 0.2
+    return n
+
+
+def textured(name, tex_dir, tile=2.0, tint=None, tint_amount=0.0, normal_strength=1.0, use_color=True, rough_add=0.0):
+    """PBR material from a texture folder (Diffuse.jpg, Rough.jpg, nor_gl.jpg),
+    tiled in world space every `tile` meters so stretched boxes keep scale."""
+    import os
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes['Principled BSDF']
+    geo = nt.nodes.new('ShaderNodeNewGeometry')
+    mapping = nt.nodes.new('ShaderNodeMapping')
+    mapping.inputs['Scale'].default_value = (1 / tile,) * 3
+    nt.links.new(geo.outputs['Position'], mapping.inputs['Vector'])
+    color_src = None
+    if use_color and os.path.exists(f'{tex_dir}/Diffuse.jpg'):
+        d = image_node(nt, f'{tex_dir}/Diffuse.jpg')
+        nt.links.new(mapping.outputs['Vector'], d.inputs['Vector'])
+        color_src = d.outputs['Color']
+    if tint is not None:
+        if color_src is None:
+            bsdf.inputs['Base Color'].default_value = tint
+        else:
+            mix = nt.nodes.new('ShaderNodeMix')
+            mix.data_type = 'RGBA'
+            mix.blend_type = 'COLOR'
+            mix.inputs['Factor'].default_value = tint_amount
+            mix.inputs['B'].default_value = tint
+            nt.links.new(color_src, mix.inputs['A'])
+            color_src = mix.outputs['Result']
+    if color_src is not None:
+        nt.links.new(color_src, bsdf.inputs['Base Color'])
+    if os.path.exists(f'{tex_dir}/Rough.jpg'):
+        r = image_node(nt, f'{tex_dir}/Rough.jpg', True)
+        nt.links.new(mapping.outputs['Vector'], r.inputs['Vector'])
+        add = nt.nodes.new('ShaderNodeMath')
+        add.operation = 'ADD'
+        add.use_clamp = True
+        add.inputs[1].default_value = rough_add
+        nt.links.new(r.outputs['Color'], add.inputs[0])
+        nt.links.new(add.outputs['Value'], bsdf.inputs['Roughness'])
+    if os.path.exists(f'{tex_dir}/nor_gl.jpg'):
+        n = image_node(nt, f'{tex_dir}/nor_gl.jpg', True)
+        nt.links.new(mapping.outputs['Vector'], n.inputs['Vector'])
+        nm = nt.nodes.new('ShaderNodeNormalMap')
+        nm.inputs['Strength'].default_value = normal_strength
+        nt.links.new(n.outputs['Color'], nm.inputs['Color'])
+        nt.links.new(nm.outputs['Normal'], bsdf.inputs['Normal'])
+    return m
+
+
 def box(name, x0, x1, y0, y1, z0, z1, mat):
     """Axis-aligned box in platform coordinates."""
     bpy.ops.mesh.primitive_cube_add(size=1)
@@ -137,7 +196,10 @@ def box(name, x0, x1, y0, y1, z0, z1, mat):
 
 def build_room(room, skip_walls=()):
     L, W, H = room['length'], room['width'], room['height']
-    floor_mat = wood_floor(hex_rgba(room.get('floor_color') or '#c9a27a'))
+    if room.get('floor_texture'):
+        floor_mat = textured('Floor', room['floor_texture'], room.get('floor_tile', 2.0), rough_add=0.18)
+    else:
+        floor_mat = wood_floor(hex_rgba(room.get('floor_color') or '#c9a27a'))
     box('floor', 0, L, -0.02, 0, 0, W, floor_mat)
     trim = material('Trim', hex_rgba('#f4f2ee'), 0.45)
     # Window/door trim: light and slightly self-lit so reveals don't turn black against the sky.
@@ -156,7 +218,12 @@ def build_room(room, skip_walls=()):
     for wid, (length, span) in walls.items():
         if wid in skip_walls:
             continue
-        mat = material(f'Wall {wid}', hex_rgba((room.get('wall_colors') or {}).get(wid) or room.get('wall_color') or '#efe9e1'), 0.85)
+        wall_hex = (room.get('wall_colors') or {}).get(wid) or room.get('wall_color') or '#efe9e1'
+        if room.get('wall_texture'):
+            # Real plaster relief, painted in the room's measured color.
+            mat = textured(f'Wall {wid}', room['wall_texture'], 2.0, tint=hex_rgba(wall_hex), normal_strength=0.35, use_color=False)
+        else:
+            mat = material(f'Wall {wid}', hex_rgba(wall_hex), 0.85)
         ops = sorted([o for o in room['openings'] if o['wall'] == wid], key=lambda o: o['start'])
 
         def seg(u0, u1, y0, y1, m=mat, d=WALL_T):
@@ -210,24 +277,30 @@ def place_items(items):
         for o in new:
             if o.parent is None:
                 o.parent = holder
-        holder.location = ours_to_blender(it['x'], 0, it['z'])
+        holder.location = ours_to_blender(it['x'], it.get('y', 0), it['z'])
         holder.rotation_euler = (0, 0, math.radians(it.get('rotation_y', 0)))
 
 
-def lighting(room, strength=1.0):
+def lighting(room, strength=1.0, hdri=None):
     L, W, H = room['length'], room['width'], room['height']
     world = bpy.data.worlds.new('Sky')
     bpy.context.scene.world = world
     world.use_nodes = True
-    sky = world.node_tree.nodes.new('ShaderNodeTexSky')
-    sky.sky_type = 'NISHITA' if 'NISHITA' in {e.identifier for e in sky.bl_rna.properties['sky_type'].enum_items} else sky.sky_type
+    if hdri:
+        env = world.node_tree.nodes.new('ShaderNodeTexEnvironment')
+        env.image = bpy.data.images.load(hdri)
+        sky = env
+    else:
+        sky = world.node_tree.nodes.new('ShaderNodeTexSky')
+    if not hdri:
+        sky.sky_type = 'NISHITA' if 'NISHITA' in {e.identifier for e in sky.bl_rna.properties['sky_type'].enum_items} else sky.sky_type
     try:
         sky.sun_elevation = math.radians(35)
         sky.sun_rotation = math.radians(30)
     except AttributeError:
         pass
     bg = world.node_tree.nodes['Background']
-    bg.inputs['Strength'].default_value = 0.35 * strength
+    bg.inputs['Strength'].default_value = (1.0 if hdri else 0.35) * strength
     world.node_tree.links.new(sky.outputs['Color'], bg.inputs['Color'])
 
     # Sun through the first window (or from above when there is none).
@@ -283,13 +356,16 @@ def vec_to_euler(direction):
 ITEMS: list = []
 
 
-def camera(room, shot):
+def camera(room, shot, fixed=None):
     L, W, H = room['length'], room['width'], room['height']
     cam_data = bpy.data.cameras.new('Camera')
     cam = bpy.data.objects.new('Camera', cam_data)
     bpy.context.scene.collection.objects.link(cam)
     bpy.context.scene.camera = cam
-    if shot == 'aerial':
+    if fixed:
+        cam_data.lens = fixed.get('lens', 24)
+        eye, look = fixed['eye'], fixed['look']
+    elif shot == 'aerial':
         cam_data.lens = 28
         eye = (L / 2 + L * 0.05, max(L, W) * 1.35, W + max(L, W) * 0.75)
         look = (L / 2, 0.2, W / 2)
@@ -354,10 +430,15 @@ def main(argv):
         scene.render.image_settings.color_mode = 'RGBA'
         skip = ('ceiling', 'south', 'east')  # dollhouse cut towards the camera
     build_room(room, skip)
+    for i, r in enumerate(spec.get('rugs', [])):
+        # Flat textile on the floor (part of the design's styling, not a product).
+        mat = textured(f'Rug {i}', r['texture'], r.get('tile', 0.6), tint=hex_rgba(r['color']) if r.get('color') else None,
+                       tint_amount=r.get('tint', 0.6), normal_strength=0.8)
+        box(f'rug-{i}', r['x0'], r['x1'], 0, 0.012, r['z0'], r['z1'], mat)
     place_items(spec['items'])
     ITEMS.extend(spec['items'])
-    lighting(room)
-    camera(room, args.shot)
+    lighting(room, spec.get('light', 1.0), spec.get('hdri'))
+    camera(room, args.shot, spec.get('camera') if args.shot == 'interior' else None)
     bpy.ops.render.render(write_still=True)
     print(json.dumps({'ok': True, 'out': args.out}))
 

@@ -20,8 +20,9 @@
 
     const loader = new GLTFLoader();
 
-    window.renderModels = async (urls, { width = 900, height = 675, background = '#f1efeb', angle = 0.62, spacing = 0.25 } = {}) => {
-      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    window.renderModels = async (urls, { width = 900, height = 675, background = '#f1efeb', angle = 0.62, spacing = 0.25, transparent = false } = {}) => {
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: transparent });
+      if (transparent) renderer.setClearColor(0x000000, 0);
       renderer.setSize(width, height);
       renderer.setPixelRatio(1);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -30,7 +31,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(background);
+      if (!transparent) scene.background = new THREE.Color(background);
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       scene.environmentIntensity = 0.55;
@@ -77,7 +78,7 @@
       camera.position.set(center.x + Math.sin(angle) * Math.cos(elev) * dist, center.y + Math.sin(elev) * dist, center.z + Math.cos(angle) * Math.cos(elev) * dist);
       camera.lookAt(center);
       renderer.render(scene, camera);
-      const url = renderer.domElement.toDataURL('image/jpeg', 0.88);
+      const url = renderer.domElement.toDataURL(transparent ? 'image/png' : 'image/jpeg', 0.88);
       renderer.dispose();
       return url;
     };
