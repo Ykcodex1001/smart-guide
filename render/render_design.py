@@ -349,6 +349,9 @@ def main(argv):
 
     skip = ()
     if args.shot == 'aerial':
+        # Transparent background: the app places the cut-away room on its own background.
+        scene.render.film_transparent = True
+        scene.render.image_settings.color_mode = 'RGBA'
         skip = ('ceiling', 'south', 'east')  # dollhouse cut towards the camera
     build_room(room, skip)
     place_items(spec['items'])
