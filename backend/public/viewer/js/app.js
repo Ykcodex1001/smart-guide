@@ -27,6 +27,7 @@ const state = {
 function notify(type, payload = {}) {
   const msg = JSON.stringify({ type, ...payload });
   try { window.FlutterBridge?.postMessage(msg); } catch { /* host may not listen */ }
+  if (window.parent !== window) window.parent.postMessage({ source: 'smartroom', type, ...payload }, '*');
   window.dispatchEvent(new CustomEvent('smartroom', { detail: { type, ...payload } }));
 }
 

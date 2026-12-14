@@ -1,0 +1,125 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api.dart';
+import '../../core/l10n.dart';
+import '../../core/session.dart';
+import '../../core/theme.dart';
+import '../../widgets/glass.dart';
+import 'language_switch.dart';
+import 'register_screen.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _form = GlobalKey<FormState>();
+  final _login = TextEditingController();
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _submit() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() { _busy = true; _error = null; });
+    try {
+      await context.read<Session>().login(_login.text.trim(), _password.text);
+    } on ApiException catch (e) {
+      setState(() => _error = e.fieldErrors['login'] ?? e.message);
+    } catch (e) {
+      setState(() => _error = context.tr('error'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: AppBackground(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitch()),
+                  const SizedBox(height: 28),
+                  const _Logo(),
+                  const SizedBox(height: 18),
+                  Text(context.t('appName'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
+                  const SizedBox(height: 6),
+                  Text(context.t('tagline'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, height: 1.4)),
+                  const SizedBox(height: 28),
+                  Glass(
+                    padding: const EdgeInsets.all(20),
+                    child: Form(
+                      key: _form,
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        TextFormField(
+                          controller: _login,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: InputDecoration(labelText: context.t('phoneOrEmail'), prefixIcon: const Icon(Icons.person_outline_rounded)),
+                          validator: (v) => (v ?? '').trim().isEmpty ? context.tr('required') : null,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _password,
+                          obscureText: true,
+                          decoration: InputDecoration(labelText: context.t('password'), prefixIcon: const Icon(Icons.lock_outline_rounded)),
+                          validator: (v) => (v ?? '').isEmpty ? context.tr('required') : null,
+                          onFieldSubmitted: (_) => _submit(),
+                        ),
+                        if (_error != null) ...[
+                          const SizedBox(height: 12),
+                          Text(_error!, style: const TextStyle(color: AppColors.bad)),
+                        ],
+                        const SizedBox(height: 18),
+                        FilledButton(
+                          key: const Key('login-submit'),
+                          onPressed: _busy ? null : _submit,
+                          child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : Text(context.t('login')),
+                        ),
+                      ]),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text(context.t('noAccount'), style: const TextStyle(color: AppColors.muted)),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
+                      child: Text(context.t('register'), style: const TextStyle(color: AppColors.wood, fontWeight: FontWeight.w600)),
+                    ),
+                  ]),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Logo extends StatelessWidget {
+  const _Logo();
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Container(
+          width: 76,
+          height: 76,
+          decoration: BoxDecoration(
+            color: AppColors.ink,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 10))],
+          ),
+          child: const Icon(Icons.weekend_rounded, color: Colors.white, size: 38),
+        ),
+      );
+}
