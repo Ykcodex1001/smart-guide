@@ -4,6 +4,7 @@ import 'dart:io' show File;
 import 'package:apple_spatial_capture/apple_spatial_capture.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -181,7 +182,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
               Glass(
                 onTap: _busy ? null : _scan,
                 child: Row(children: [
-                  const Icon(Icons.view_in_ar_rounded, size: 30, color: AppColors.wood),
+                  const Icon(PhosphorIconsFill.cube, size: 30, color: AppColors.wood),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -189,7 +190,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
                       Text(context.t('scanRoomBody'), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                     ]),
                   ),
-                  const Icon(Icons.chevron_right_rounded),
+                  const Icon(PhosphorIconsRegular.caretRight),
                 ]),
               ),
             ],
@@ -221,9 +222,9 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
               const SizedBox(height: 8),
             ],
             Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: () => _addOpening('door'), icon: const Icon(Icons.door_front_door_outlined), label: Text(context.t('addDoor')))),
+              Expanded(child: OutlinedButton.icon(onPressed: () => _addOpening('door'), icon: const Icon(PhosphorIconsRegular.door), label: Text(context.t('addDoor')))),
               const SizedBox(width: 8),
-              Expanded(child: OutlinedButton.icon(onPressed: () => _addOpening('window'), icon: const Icon(Icons.window_outlined), label: Text(context.t('addWindow')))),
+              Expanded(child: OutlinedButton.icon(onPressed: () => _addOpening('window'), icon: const Icon(PhosphorIconsRegular.frameCorners), label: Text(context.t('addWindow')))),
             ]),
             SectionTitle(context.t('roomPhotos')),
             Glass(
@@ -237,7 +238,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
                       final picked = await MediaPicker.images();
                       setState(() => _photos = [..._photos, ...picked].take(6).toList());
                     },
-                    icon: const Icon(Icons.add_a_photo_outlined),
+                    icon: const Icon(PhosphorIconsRegular.camera),
                     label: Text(context.t('addPhotos')),
                   ),
                   const SizedBox(width: 10),
@@ -272,7 +273,7 @@ class _ColorsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(children: [
-        const Icon(Icons.palette_outlined, size: 18, color: AppColors.ok),
+        const Icon(PhosphorIconsRegular.palette, size: 18, color: AppColors.ok),
         const SizedBox(width: 6),
         Text(context.t('colorsDetected'), style: const TextStyle(color: AppColors.ok, fontSize: 13)),
         const SizedBox(width: 10),
@@ -314,7 +315,7 @@ class _OpeningEditor extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: Column(children: [
         Row(children: [
-          Icon(opening.type == 'door' ? Icons.door_front_door_outlined : Icons.window_outlined, color: AppColors.wood),
+          Icon(opening.type == 'door' ? PhosphorIconsRegular.door : PhosphorIconsRegular.frameCorners, color: AppColors.wood),
           const SizedBox(width: 8),
           Text(context.t(opening.type), style: const TextStyle(fontWeight: FontWeight.w600)),
           const Spacer(),
@@ -327,7 +328,7 @@ class _OpeningEditor extends StatelessWidget {
               onChanged();
             },
           ),
-          IconButton(onPressed: onRemove, icon: const Icon(Icons.close_rounded, size: 20)),
+          IconButton(onPressed: onRemove, icon: const Icon(PhosphorIconsRegular.x, size: 20)),
         ]),
         const SizedBox(height: 6),
         Row(children: [

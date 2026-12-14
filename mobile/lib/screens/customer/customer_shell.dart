@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 
 import '../../core/l10n.dart';
+import '../../core/nav.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass.dart';
 import 'home_tab.dart';
@@ -22,6 +24,26 @@ class _CustomerShellState extends State<CustomerShell> {
 
   void _go(int i) => setState(() => _index = i);
 
+  void _external() {
+    final i = shellTab.value;
+    if (i != null && mounted) {
+      shellTab.value = null;
+      _go(i);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    shellTab.addListener(_external);
+  }
+
+  @override
+  void dispose() {
+    shellTab.removeListener(_external);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final tabs = [
@@ -34,12 +56,12 @@ class _CustomerShellState extends State<CustomerShell> {
     return Scaffold(
       extendBody: true,
       body: AppBackground(child: IndexedStack(index: _index, children: tabs)),
-      bottomNavigationBar: GlassNavBar(index: _index, onTap: _go, items: [
-        (Icons.home_outlined, Icons.home_rounded, context.t('home')),
-        (Icons.storefront_outlined, Icons.storefront_rounded, context.t('stores')),
-        (Icons.view_in_ar_outlined, Icons.view_in_ar_rounded, context.t('design')),
-        (Icons.bookmark_border_rounded, Icons.bookmark_rounded, context.t('saved')),
-        (Icons.person_outline_rounded, Icons.person_rounded, context.t('profile')),
+      bottomNavigationBar: GlassNavBar(index: _index, onTap: _go, center: 2, items: [
+        (PhosphorIconsRegular.house, PhosphorIconsFill.house, context.t('home')),
+        (PhosphorIconsRegular.storefront, PhosphorIconsFill.storefront, context.t('stores')),
+        (PhosphorIconsRegular.cube, PhosphorIconsFill.cube, context.t('design')),
+        (PhosphorIconsRegular.bookmarkSimple, PhosphorIconsFill.bookmarkSimple, context.t('saved')),
+        (PhosphorIconsRegular.user, PhosphorIconsFill.user, context.t('profile')),
       ]),
     );
   }

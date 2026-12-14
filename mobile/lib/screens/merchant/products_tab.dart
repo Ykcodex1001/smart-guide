@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n.dart';
@@ -34,7 +35,7 @@ class _ProductsTabState extends State<ProductsTab> {
                 await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductFormScreen()));
                 setState(() => _version++);
               },
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(PhosphorIconsRegular.plus, size: 18),
               label: Text(context.t('addProduct')),
             ),
           ]),
@@ -44,7 +45,7 @@ class _ProductsTabState extends State<ProductsTab> {
             key: ValueKey(_version),
             load: () async => (await api.get('/merchant/products'))['data'] as List,
             builder: (context, products, _) => products.isEmpty
-                ? EmptyState(icon: Icons.chair_outlined, text: context.t('noResults'))
+                ? EmptyState(icon: PhosphorIconsRegular.armchair, text: context.t('noResults'))
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
                     itemCount: products.length,
@@ -94,7 +95,7 @@ class _ProductRow extends StatelessWidget {
             ]),
           ]),
         ),
-        const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+        const Icon(PhosphorIconsRegular.caretRight, color: AppColors.muted),
       ]),
     );
   }

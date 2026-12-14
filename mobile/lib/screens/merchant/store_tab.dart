@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -107,7 +108,7 @@ class _StoreTabState extends State<StoreTab> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () async { final f = await MediaPicker.images(); if (f.isNotEmpty) setState(() => _logo = [f.first]); },
-                icon: Icon(_logo.isEmpty ? Icons.image_outlined : Icons.check_rounded),
+                icon: Icon(_logo.isEmpty ? PhosphorIconsRegular.image : PhosphorIconsRegular.check),
                 label: Text(context.t('logo')),
               ),
             ),
@@ -115,7 +116,7 @@ class _StoreTabState extends State<StoreTab> {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () async { final f = await MediaPicker.images(); if (f.isNotEmpty) setState(() => _cover = [f.first]); },
-                icon: Icon(_cover.isEmpty ? Icons.panorama_outlined : Icons.check_rounded),
+                icon: Icon(_cover.isEmpty ? PhosphorIconsRegular.panorama : PhosphorIconsRegular.check),
                 label: Text(context.t('cover')),
               ),
             ),

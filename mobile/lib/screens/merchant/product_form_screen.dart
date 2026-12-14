@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -121,7 +122,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
                     final picked = await MediaPicker.images();
                     setState(() => _images = [..._images, ...picked].take(10).toList());
                   },
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  icon: const Icon(PhosphorIconsRegular.imageSquare),
                   label: Text(context.t('addPhotos')),
                 ),
                 const SizedBox(width: 10),

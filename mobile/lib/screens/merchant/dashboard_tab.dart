@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -38,18 +39,18 @@ class DashboardTab extends StatelessWidget {
             Row(children: [
               Expanded(child: Text(store?['store_name'] ?? context.t('dashboard'), style: Theme.of(context).textTheme.headlineMedium)),
               const LanguageSwitch(),
-              IconButton(onPressed: () => session.logout(), icon: const Icon(Icons.logout_rounded)),
+              IconButton(onPressed: () => session.logout(), icon: const Icon(PhosphorIconsRegular.signOut)),
             ]),
             const SizedBox(height: 14),
             if (store == null)
-              EmptyState(icon: Icons.storefront_outlined, text: context.t('createStore'), action: context.t('createStore'), onAction: () => onGo(3))
+              EmptyState(icon: PhosphorIconsRegular.storefront, text: context.t('createStore'), action: context.t('createStore'), onAction: () => onGo(3))
             else ...[
               Row(children: [
-                _Stat(icon: Icons.chair_outlined, label: context.t('productsTotal'), value: '${(data['products'] as List).length}'),
+                _Stat(icon: PhosphorIconsRegular.armchair, label: context.t('productsTotal'), value: '${(data['products'] as List).length}'),
                 const SizedBox(width: 10),
-                _Stat(icon: Icons.public_rounded, label: context.t('published'), value: '${(data['products'] as List).where((p) => p['is_published'] == true).length}'),
+                _Stat(icon: PhosphorIconsRegular.globeSimple, label: context.t('published'), value: '${(data['products'] as List).where((p) => p['is_published'] == true).length}'),
                 const SizedBox(width: 10),
-                _Stat(icon: Icons.inbox_outlined, label: context.t('pendingInquiries'), value: '${data['pending']}', highlight: (data['pending'] as int) > 0, onTap: () => onGo(2)),
+                _Stat(icon: PhosphorIconsRegular.tray, label: context.t('pendingInquiries'), value: '${data['pending']}', highlight: (data['pending'] as int) > 0, onTap: () => onGo(2)),
               ]),
               const SizedBox(height: 16),
               Glass(
@@ -58,7 +59,7 @@ class DashboardTab extends StatelessWidget {
                   reload();
                 },
                 child: Row(children: [
-                  Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.add_rounded, color: Colors.white)),
+                  Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(14)), child: const Icon(PhosphorIconsRegular.plus, color: Colors.white)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -72,10 +73,10 @@ class DashboardTab extends StatelessWidget {
               Glass(
                 onTap: () => onGo(1),
                 child: Row(children: [
-                  Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.woodSoft, borderRadius: BorderRadius.circular(14)), child: const Icon(Icons.view_in_ar_rounded, color: AppColors.wood)),
+                  Container(width: 48, height: 48, decoration: BoxDecoration(color: AppColors.woodSoft, borderRadius: BorderRadius.circular(14)), child: const Icon(PhosphorIconsFill.cube, color: AppColors.wood)),
                   const SizedBox(width: 12),
                   Expanded(child: Text(context.t('scanProduct'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15))),
-                  const Icon(Icons.chevron_right_rounded),
+                  const Icon(PhosphorIconsRegular.caretRight),
                 ]),
               ),
             ],

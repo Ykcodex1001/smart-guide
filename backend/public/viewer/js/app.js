@@ -16,7 +16,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildRoom, updateWallCutaway } from './room.js';
 import { findFreeSpot, footprint, placementIssue, resolveWalker } from './collision.js';
-import { money, setLang, t } from './i18n.js';
+import { amount, money, setLang, t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const deg = (r) => (r * Math.PI) / 180;
@@ -72,7 +72,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.92;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf3f1ec);
+scene.background = new THREE.Color().setRGB(2.2, 1.65, 1.05); // linear, above 1: reads as the app cream (#f3eee5) after ACES tone mapping
 // Soft image-based lighting: gives materials natural reflections and depth.
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -152,7 +152,7 @@ function placeObject(obj, pos, rot) {
   obj.rotation.y = deg(rot);
 }
 
-const selectionBox = new THREE.Box3Helper(new THREE.Box3(), 0xb98252);
+const selectionBox = new THREE.Box3Helper(new THREE.Box3(), 0xf2994a);
 selectionBox.visible = false;
 scene.add(selectionBox);
 
@@ -161,7 +161,7 @@ function refreshSelectionBox(invalid = false) {
   selectionBox.visible = !!entry;
   if (!entry) return;
   selectionBox.box.setFromObject(entry.object);
-  selectionBox.material.color.set(invalid ? 0xd14b3f : 0xb98252);
+  selectionBox.material.color.set(invalid ? 0xc8553d : 0xf2994a);
 }
 
 // --- loading a design --------------------------------------------------------------------
@@ -232,6 +232,7 @@ async function syncItems(items) {
   }));
   if (state.selected && !state.items.has(state.selected)) select(null);
   refreshSelectionBox();
+  renderTags();
 }
 
 function applyDesign(design) {
@@ -638,6 +639,64 @@ function stepWalker(dt) {
 
 // --- loop and buttons -------------------------------------------------------------------------------
 
+// --- floating price tags ---------------------------------------------------------------------------------
+
+const tagLayer = $('tags');
+const tagBox = new THREE.Box3();
+const tagPos = new THREE.Vector3();
+
+/** One glass tag per item: name + price, pinned above the piece. Tapping it selects the piece. */
+function renderTags() {
+  const seen = new Set();
+  for (const [id, entry] of state.items) {
+    seen.add(String(id));
+    let el = tagLayer.querySelector(`[data-id="${id}"]`);
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'tag';
+      el.dataset.id = id;
+      el.innerHTML = '<div class="chip"><span class="n"></span><b></b></div><span class="dot"></span>';
+      el.addEventListener('pointerdown', (e) => e.stopPropagation());
+      el.addEventListener('click', (e) => { e.stopPropagation(); select(id); });
+      tagLayer.appendChild(el);
+    }
+    el.querySelector('.n').textContent = entry.data.name;
+    el.querySelector('b').textContent = amount(entry.data.unit_price);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `${entry.data.name} ${money(entry.data.unit_price)}`);
+  }
+  for (const el of [...tagLayer.children]) if (!seen.has(el.dataset.id)) el.remove();
+}
+
+function updateTags() {
+  if (tagLayer.classList.contains('off')) return;
+  const w = window.innerWidth, h = window.innerHeight;
+  for (const el of tagLayer.children) {
+    const entry = state.items.get(Number(el.dataset.id)) ?? state.items.get(el.dataset.id);
+    if (!entry) continue;
+    tagBox.setFromObject(entry.object);
+    tagBox.getCenter(tagPos);
+    tagPos.y = tagBox.max.y + 0.08;
+    const dist = tagPos.distanceTo(camera.position);
+    tagPos.project(camera);
+    const hidden = tagPos.z > 1 || tagPos.z < -1 || Math.abs(tagPos.x) > 1.1 || Math.abs(tagPos.y) > 1.1 || (state.walking && dist < 0.9);
+    el.classList.toggle('hide', hidden);
+    el.classList.toggle('sel', String(state.selected) === el.dataset.id);
+    if (hidden) continue;
+    // Keep the whole chip on screen (the pin still marks the piece).
+    const half = (el.offsetWidth || 120) / 2 + 8;
+    const x = Math.min(w - half, Math.max(half, (tagPos.x + 1) / 2 * w)), y = (1 - tagPos.y) / 2 * h;
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    el.style.zIndex = String(1000 - Math.round(dist * 10));
+  }
+}
+
+$('tags-toggle').onclick = () => {
+  const off = tagLayer.classList.toggle('off');
+  $('tags-toggle').classList.toggle('active', !off);
+  $('tags-toggle').setAttribute('aria-pressed', String(!off));
+};
+
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
@@ -655,6 +714,7 @@ function frame(now) {
   if (roomView) {
     if (state.walking) stepWalker(dt); else controls.update();
     updateWallCutaway(roomView.walls, camera, roomView.size, state.walking);
+    updateTags();
   }
   if (composer) composer.render(); else renderer.render(scene, camera);
   requestAnimationFrame(frame);
@@ -693,7 +753,7 @@ async function init(opts = {}) {
   state.token = opts.token ?? hash.get('token');
   state.api = opts.api ?? hash.get('api') ?? state.api;
   setLang(opts.lang ?? hash.get('lang') ?? 'ar');
-  for (const [id, key] of [['undo', 'undo'], ['redo', 'redo'], ['mode', 'walk'], ['save', 'save'], ['add', 'add']]) {
+  for (const [id, key] of [['undo', 'undo'], ['redo', 'redo'], ['mode', 'walk'], ['save', 'save'], ['add', 'add'], ['tags-toggle', 'prices']]) {
     $(id).title = t(key);
     $(id).setAttribute('aria-label', t(key));
   }

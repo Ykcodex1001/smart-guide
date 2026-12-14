@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n.dart';
@@ -30,7 +31,7 @@ class _SavedTabState extends State<SavedTab> {
             key: ValueKey(_version),
             load: () async => (await api.get('/designs'))['data'] as List,
             builder: (context, designs, reload) => designs.isEmpty
-                ? EmptyState(icon: Icons.bookmark_border_rounded, text: context.t('noDesigns'))
+                ? EmptyState(icon: PhosphorIconsRegular.bookmarkSimple, text: context.t('noDesigns'))
                 : RefreshIndicator(
                     onRefresh: () async => reload(),
                     child: ListView.separated(

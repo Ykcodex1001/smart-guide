@@ -2,12 +2,13 @@ import 'dart:ui';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import '../core/icons.dart';
 
 import '../core/api.dart';
 import '../core/l10n.dart';
 import '../core/theme.dart';
 
-/// Soft background behind glass surfaces.
+/// Warm cream background with soft light (bokeh), behind glass surfaces.
 class AppBackground extends StatelessWidget {
   const AppBackground({super.key, required this.child});
 
@@ -18,14 +19,16 @@ class AppBackground extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF6F3EE), Color(0xFFEDEFF2), Color(0xFFE6EBEF)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF7F3EC), AppColors.cream, Color(0xFFEDE7DC)],
         ),
       ),
       child: Stack(children: [
-        const Positioned(top: -120, right: -80, child: _Blob(color: Color(0x33B98252), size: 320)),
-        const Positioned(bottom: -140, left: -100, child: _Blob(color: Color(0x2A8FA9B8), size: 360)),
+        const Positioned(top: -90, right: -70, child: _Blob(color: Color(0x2EDDE3D2), size: 300)),
+        const Positioned(top: 170, left: -40, child: _Blob(color: Color(0x8CFFFFFF), size: 90)),
+        const Positioned(top: 60, right: 40, child: _Blob(color: Color(0x73FFFFFF), size: 34)),
+        const Positioned(bottom: -120, left: -90, child: _Blob(color: Color(0x24F6B26B), size: 320)),
         Positioned.fill(child: child),
       ]),
     );
@@ -44,15 +47,17 @@ class _Blob extends StatelessWidget {
       );
 }
 
-/// Frosted glass surface.
+/// Soft white glass card.
 class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.radius = AppTheme.radius, this.strong = false, this.onTap, this.label});
+  const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.radius = AppTheme.radius, this.strong = false, this.onTap, this.label, this.color, this.shadow = true});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
   final bool strong;
   final VoidCallback? onTap;
+  final Color? color;
+  final bool shadow;
 
   /// Accessibility label for icon-only cards (e.g. a back button).
   final String? label;
@@ -60,24 +65,103 @@ class Glass extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = BorderRadius.circular(radius);
-    return ClipRRect(
-      borderRadius: r,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Material(
-          color: strong ? AppColors.glassStrong : AppColors.glass,
-          shape: RoundedRectangleBorder(borderRadius: r, side: const BorderSide(color: AppColors.glassBorder)),
-          child: onTap == null
-              ? Padding(padding: padding, child: child)
-              : Semantics(
-                  button: true,
-                  label: label,
-                  child: InkWell(onTap: onTap, borderRadius: r, child: Padding(padding: padding, child: child)),
-                ),
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: r, boxShadow: shadow ? AppColors.shadow : null),
+      child: ClipRRect(
+        borderRadius: r,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: Material(
+            color: color ?? (strong ? AppColors.glassStrong : AppColors.glass),
+            shape: RoundedRectangleBorder(borderRadius: r, side: const BorderSide(color: AppColors.glassBorder)),
+            child: onTap == null
+                ? Padding(padding: padding, child: child)
+                : Semantics(
+                    button: true,
+                    label: label,
+                    child: InkWell(onTap: onTap, borderRadius: r, child: Padding(padding: padding, child: child)),
+                  ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Main call to action: orange gradient pill.
+class ActionButton extends StatelessWidget {
+  const ActionButton({super.key, required this.label, required this.onPressed, this.icon, this.height = 54, this.busy = false});
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final double height;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = onPressed != null && !busy;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 150),
+        opacity: enabled || busy ? 1 : 0.5,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: AppColors.actionGradient,
+            borderRadius: BorderRadius.circular(height / 2),
+            boxShadow: const [BoxShadow(color: Color(0x61F2994A), blurRadius: 24, offset: Offset(0, 12))],
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: enabled ? onPressed : null,
+              borderRadius: BorderRadius.circular(height / 2),
+              child: SizedBox(
+                height: height,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (busy)
+                      const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+                    else ...[
+                      if (icon != null) ...[Icon(icon, color: Colors.white, size: 20), const SizedBox(width: 10)],
+                      Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w500))),
+                    ],
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 44px round icon button (white card or glass over images).
+class RoundButton extends StatelessWidget {
+  const RoundButton({super.key, required this.icon, required this.onTap, this.label, this.color = AppColors.ink, this.glass = false, this.background});
+
+  final IconData icon;
+  final VoidCallback? onTap;
+  final String? label;
+  final Color color;
+  final bool glass;
+  final Color? background;
+
+  @override
+  Widget build(BuildContext context) => Glass(
+        radius: 22,
+        padding: const EdgeInsets.all(11),
+        strong: !glass,
+        color: background ?? (glass ? const Color(0x99FFFFFF) : Colors.white),
+        shadow: !glass,
+        onTap: onTap,
+        label: label,
+        child: Icon(icon, size: 22, color: color),
+      );
 }
 
 class SectionTitle extends StatelessWidget {
@@ -89,10 +173,10 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 18, 4, 10),
+        padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
         child: Row(children: [
           Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
-          if (action != null) TextButton(onPressed: onAction, child: Text(action!, style: const TextStyle(color: AppColors.wood))),
+          if (action != null) TextButton(onPressed: onAction, child: Text(action!, style: const TextStyle(color: AppColors.sageDeep))),
         ]),
       );
 }
@@ -108,8 +192,8 @@ class NetImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget img = url == null || url!.isEmpty
-        ? const ColoredBox(color: Color(0xFFF1F1F2), child: Center(child: Icon(Icons.chair_outlined, color: AppColors.muted)))
-        : Image.network(url!, fit: fit, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFF1F1F2), child: Center(child: Icon(Icons.image_not_supported_outlined, color: AppColors.muted))));
+        ? const ColoredBox(color: Color(0xFFF7F3EC), child: Center(child: Icon(PhosphorIconsRegular.armchair, color: AppColors.muted)))
+        : Image.network(url!, fit: fit, errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFF7F3EC), child: Center(child: Icon(PhosphorIconsRegular.imageBroken, color: AppColors.muted))));
     if (aspect != null) img = AspectRatio(aspectRatio: aspect!, child: img);
     return ClipRRect(borderRadius: BorderRadius.circular(radius), child: img);
   }
@@ -124,8 +208,8 @@ class StatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(999)),
-        child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
+        child: Text(label, style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w500)),
       );
 }
 
@@ -145,12 +229,12 @@ class EmptyState extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: BoxDecoration(color: AppColors.glassStrong, borderRadius: BorderRadius.circular(24), border: Border.all(color: AppColors.glassBorder)),
-              child: Icon(icon, size: 32, color: AppColors.muted),
+              decoration: BoxDecoration(color: AppColors.sageSoft, borderRadius: BorderRadius.circular(26)),
+              child: Icon(icon, size: 32, color: AppColors.sageDeep),
             ),
             const SizedBox(height: 14),
             Text(text, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)),
-            if (action != null) ...[const SizedBox(height: 14), FilledButton(onPressed: onAction, child: Text(action!))],
+            if (action != null) ...[const SizedBox(height: 16), ActionButton(onPressed: onAction, label: action!)],
           ]),
         ),
       );
@@ -177,10 +261,10 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.ink));
+            return const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.sage));
           }
           if (snap.hasError) {
-            return EmptyState(icon: Icons.wifi_off_rounded, text: '${snap.error}', action: context.t('retry'), onAction: _reload);
+            return EmptyState(icon: PhosphorIconsRegular.wifiSlash, text: '${snap.error}', action: context.t('retry'), onAction: _reload);
           }
           return widget.builder(context, snap.data as T, _reload);
         },
@@ -222,8 +306,21 @@ class PriceText extends StatelessWidget {
   final TextStyle? style;
 
   @override
-  Widget build(BuildContext context) => Text(
-        formatMoney(value, Localizations.localeOf(context).languageCode),
-        style: style ?? const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-      );
+  Widget build(BuildContext context) {
+    final base = style ?? const TextStyle(fontWeight: FontWeight.w500, fontSize: 16);
+    final locale = Localizations.localeOf(context).languageCode;
+    final text = formatMoney(value, locale);
+    // Small, muted currency like the design: "38 000 دج".
+    final unit = L10n.tr(locale, 'dzd');
+    final number = text.substring(0, text.length - unit.length).trim();
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: number),
+        if (unit.isNotEmpty) TextSpan(text: ' $unit', style: TextStyle(fontSize: (base.fontSize ?? 16) * 0.62, fontWeight: FontWeight.w400, color: AppColors.muted)),
+      ]),
+      style: base,
+      textDirection: TextDirection.ltr,
+      semanticsLabel: text,
+    );
+  }
 }

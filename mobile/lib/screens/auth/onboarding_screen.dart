@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n.dart';
@@ -19,9 +20,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _index = 0;
 
   static const _slides = [
-    (Icons.view_in_ar_rounded, 'onb1Title', 'onb1Body'),
-    (Icons.chair_rounded, 'onb2Title', 'onb2Body'),
-    (Icons.threed_rotation_rounded, 'onb3Title', 'onb3Body'),
+    (PhosphorIconsFill.cube, 'onb1Title', 'onb1Body'),
+    (PhosphorIconsFill.armchair, 'onb2Title', 'onb2Body'),
+    (PhosphorIconsRegular.arrowsClockwise, 'onb3Title', 'onb3Body'),
   ];
 
   @override

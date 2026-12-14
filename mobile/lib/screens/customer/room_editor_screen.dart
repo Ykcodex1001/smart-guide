@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/config.dart';
@@ -56,7 +57,7 @@ class _RoomEditorScreenState extends State<RoomEditorScreen> {
                 padding: const EdgeInsets.all(10),
                 label: MaterialLocalizations.of(context).backButtonTooltip,
                 onTap: () => Navigator.of(context).pop(_saved),
-                child: const Icon(Icons.arrow_back_rounded),
+                child: const Icon(PhosphorIconsRegular.arrowLeft),
               ),
               const SizedBox(width: 8),
               Flexible(
@@ -72,7 +73,7 @@ class _RoomEditorScreenState extends State<RoomEditorScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
-                        Icons.shopping_bag_outlined,
+                        PhosphorIconsRegular.shoppingBagOpen,
                         size: 20,
                         color: AppColors.ink,
                       ),

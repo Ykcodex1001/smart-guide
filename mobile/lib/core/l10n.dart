@@ -9,6 +9,8 @@ class L10n {
 
   static const Map<String, Map<String, String>> strings = {
     'ar': {
+      'back': 'رجوع',
+      'homeTitle': 'اكتشف أثاثًا حقيقيًا لغرفتك', 'searchHint': 'ابحث عن أثاث أو متجر', 'heroTitle': 'صمّم غرفتك بالـ 3D', 'heroBody': 'أثاث حقيقي في حدود ميزانيتك', 'heroGo': 'ابدأ', 'categories': 'الفئات', 'tryInRoom': 'جرّبه في غرفتي', 'turn360': '360° · 3D',
       'appName': 'سمارت فورنتشر',
       'tagline': 'صمّم غرفتك بأثاث حقيقي من محلات الجزائر',
       'onb1Title': 'امسح غرفتك', 'onb1Body': 'أبعاد الغرفة ومكان الأبواب والنوافذ وألوانها كما هي.',
@@ -62,6 +64,8 @@ class L10n {
       'minPhotos': 'يلزم 20 صورة على الأقل', 'picked': 'تم الاختيار', 'upload': 'رفع', 'uploading': 'جارٍ الرفع...',
     },
     'fr': {
+      'back': 'Retour',
+      'homeTitle': 'Des meubles réels pour votre pièce', 'searchHint': 'Chercher un meuble ou un magasin', 'heroTitle': 'Votre pièce en 3D', 'heroBody': 'De vrais meubles, dans votre budget', 'heroGo': 'Commencer', 'categories': 'Catégories', 'tryInRoom': 'Essayer dans ma pièce', 'turn360': '360° · 3D',
       'appName': 'Smart Furniture',
       'tagline': 'Aménagez votre pièce avec de vrais meubles de magasins algériens',
       'onb1Title': 'Scannez votre pièce', 'onb1Body': 'Dimensions, portes, fenêtres et couleurs, comme en vrai.',
@@ -115,6 +119,8 @@ class L10n {
       'minPhotos': 'Il faut au moins 20 photos', 'picked': 'Sélectionné', 'upload': 'Envoyer', 'uploading': 'Envoi...',
     },
     'en': {
+      'back': 'Back',
+      'homeTitle': 'Discover real furniture for your room', 'searchHint': 'Search furniture or a store', 'heroTitle': 'Design your room in 3D', 'heroBody': 'Real furniture within your budget', 'heroGo': 'Start', 'categories': 'Categories', 'tryInRoom': 'Try it in my room', 'turn360': '360° · 3D',
       'appName': 'Smart Furniture',
       'tagline': 'Furnish your room with real furniture from Algerian stores',
       'onb1Title': 'Scan your room', 'onb1Body': 'Dimensions, doors, windows and colors, exactly as they are.',

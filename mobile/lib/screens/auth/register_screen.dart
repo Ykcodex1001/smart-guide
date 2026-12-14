@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -87,7 +88,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Text(context.t('iAm'), style: const TextStyle(color: AppColors.muted)),
                     const SizedBox(height: 8),
-                    Row(children: [_roleCard('customer', Icons.home_outlined), const SizedBox(width: 10), _roleCard('merchant', Icons.storefront_outlined)]),
+                    Row(children: [_roleCard('customer', PhosphorIconsRegular.house), const SizedBox(width: 10), _roleCard('merchant', PhosphorIconsRegular.storefront)]),
                     const SizedBox(height: 16),
                     Glass(
                       padding: const EdgeInsets.all(18),

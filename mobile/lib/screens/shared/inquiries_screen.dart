@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -28,7 +29,7 @@ class _InquiriesListState extends State<InquiriesList> {
       key: ValueKey(_version),
       load: () async => (await session.api.get('/inquiries'))['data'] as List,
       builder: (context, items, reload) => items.isEmpty
-          ? EmptyState(icon: Icons.inbox_outlined, text: context.t('noResults'))
+          ? EmptyState(icon: PhosphorIconsRegular.tray, text: context.t('noResults'))
           : ListView.separated(
               padding: widget.padding,
               itemCount: items.length,
@@ -99,7 +100,7 @@ class _InquiryTile extends StatelessWidget {
         const SizedBox(height: 12),
         Wrap(spacing: 8, runSpacing: 8, children: [
           if ((who['phone'] ?? '').toString().isNotEmpty)
-            OutlinedButton.icon(onPressed: () => launchUrl(Uri(scheme: 'tel', path: who['phone'])), icon: const Icon(Icons.call_outlined, size: 18), label: Text(context.t('call'))),
+            OutlinedButton.icon(onPressed: () => launchUrl(Uri(scheme: 'tel', path: who['phone'])), icon: const Icon(PhosphorIconsRegular.phone, size: 18), label: Text(context.t('call'))),
           if (merchant && status == 'pending') FilledButton(onPressed: () => _setStatus(context, 'contacted'), child: Text(context.t('markContacted'))),
           if (merchant && status != 'confirmed' && status != 'cancelled') OutlinedButton(onPressed: () => _setStatus(context, 'confirmed'), child: Text(context.t('confirm'))),
           if (status == 'pending' || status == 'contacted') TextButton(onPressed: () => _setStatus(context, 'cancelled'), child: Text(context.t('cancel'), style: const TextStyle(color: AppColors.bad))),

@@ -15,6 +15,8 @@
   </script>
 </head>
 <body>
+  <!-- Phosphor Icons (MIT), same set as the app -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-undo" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></symbol><symbol id="i-redo" viewBox="0 0 256 256"><path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/></symbol><symbol id="i-walk" viewBox="0 0 256 256"><path d="M152,80a32,32,0,1,0-32-32A32,32,0,0,0,152,80Zm0-48a16,16,0,1,1-16,16A16,16,0,0,1,152,32Zm64,112a8,8,0,0,1-8,8c-35.31,0-52.95-17.81-67.12-32.12-2.74-2.77-5.36-5.4-8-7.84l-13.43,30.88,37.2,26.57A8,8,0,0,1,160,176v56a8,8,0,0,1-16,0V180.12l-31.07-22.2L79.34,235.19A8,8,0,0,1,72,240a7.84,7.84,0,0,1-3.19-.67,8,8,0,0,1-4.15-10.52l54.08-124.37c-9.31-1.65-20.92,1.2-34.7,8.58a163.88,163.88,0,0,0-30.57,21.77,8,8,0,0,1-10.95-11.66c2.5-2.35,61.69-57.23,98.72-25.08,3.83,3.32,7.48,7,11,10.57C166.19,122.7,179.36,136,208,136A8,8,0,0,1,216,144Z"/></symbol><symbol id="i-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol><symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol><symbol id="i-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol><symbol id="i-rotate" viewBox="0 0 256 256"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></symbol><symbol id="i-swap" viewBox="0 0 256 256"><path d="M213.66,181.66l-32,32a8,8,0,0,1-11.32-11.32L188.69,184H48a8,8,0,0,1,0-16H188.69l-18.35-18.34a8,8,0,0,1,11.32-11.32l32,32A8,8,0,0,1,213.66,181.66Zm-139.32-64a8,8,0,0,0,11.32-11.32L67.31,88H208a8,8,0,0,0,0-16H67.31L85.66,53.66A8,8,0,0,0,74.34,42.34l-32,32a8,8,0,0,0,0,11.32Z"/></symbol><symbol id="i-trash" viewBox="0 0 256 256"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></symbol><symbol id="i-tag" viewBox="0 0 256 256"><path d="M243.31,136,144,36.69A15.86,15.86,0,0,0,132.69,32H40a8,8,0,0,0-8,8v92.69A15.86,15.86,0,0,0,36.69,144L136,243.31a16,16,0,0,0,22.63,0l84.68-84.68a16,16,0,0,0,0-22.63Zm-96,96L48,132.69V48h84.69L232,147.31ZM96,84A12,12,0,1,1,84,72,12,12,0,0,1,96,84Z"/></symbol></svg>
   <canvas id="scene"></canvas>
 
   <header id="topbar" class="glass">
@@ -24,16 +26,18 @@
       <div class="remaining" id="remaining"></div>
     </div>
     <div class="actions">
-      <button id="undo" class="icon" aria-label="undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-      <button id="redo" class="icon" aria-label="redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-      <button id="mode" class="icon" aria-label="walk"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4"/><path d="M6 12l3-4 4 1 3 3"/></svg></button>
-      <button id="save" class="icon primary" aria-label="save"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>
+      <button id="undo" class="icon" aria-label="undo" disabled><svg viewBox="0 0 256 256"><use href="#i-undo"/></svg></button>
+      <button id="redo" class="icon" aria-label="redo" disabled><svg viewBox="0 0 256 256"><use href="#i-redo"/></svg></button>
+      <button id="tags-toggle" class="icon active" aria-label="prices" aria-pressed="true"><svg viewBox="0 0 256 256"><use href="#i-tag"/></svg></button>
+      <button id="mode" class="icon" aria-label="walk"><svg viewBox="0 0 256 256"><use href="#i-walk"/></svg></button>
+      <button id="save" class="icon primary" aria-label="save"><svg viewBox="0 0 256 256"><use href="#i-check"/></svg></button>
     </div>
   </header>
 
+  <div id="tags" aria-hidden="false"></div>
   <div id="hint" class="hint glass-dark"></div>
 
-  <button id="add" class="fab glass" aria-label="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="add" class="fab glass" aria-label="add"><svg viewBox="0 0 256 256"><use href="#i-plus"/></svg></button>
 
   <section id="panel" class="sheet glass hidden" aria-live="polite">
     <div class="product">
@@ -43,13 +47,13 @@
         <div id="p-store" class="store"></div>
         <div id="p-dims" class="dims"></div>
       </div>
-      <button id="close" class="icon ghost" aria-label="close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button id="close" class="icon ghost" aria-label="close"><svg viewBox="0 0 256 256"><use href="#i-x"/></svg></button>
     </div>
     <div class="price-row"><span id="p-price" class="price"></span></div>
     <div class="buttons">
-      <button id="rotate"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span data-i18n="rotate"></span></button>
-      <button id="replace"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/></svg><span data-i18n="replace"></span></button>
-      <button id="delete" class="danger"><svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg><span data-i18n="delete"></span></button>
+      <button id="rotate"><svg viewBox="0 0 256 256"><use href="#i-rotate"/></svg><span data-i18n="rotate"></span></button>
+      <button id="replace"><svg viewBox="0 0 256 256"><use href="#i-swap"/></svg><span data-i18n="replace"></span></button>
+      <button id="delete" class="danger"><svg viewBox="0 0 256 256"><use href="#i-trash"/></svg><span data-i18n="delete"></span></button>
     </div>
   </section>
 
@@ -57,7 +61,7 @@
     <div class="picker-head">
       <strong id="picker-title"></strong>
       <label class="switch"><input type="checkbox" id="all-stores"><span class="track"></span><span data-i18n="allStores"></span></label>
-      <button id="picker-close" class="icon ghost" aria-label="close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button id="picker-close" class="icon ghost" aria-label="close"><svg viewBox="0 0 256 256"><use href="#i-x"/></svg></button>
     </div>
     <div id="picker-list" class="picker-list"></div>
   </section>

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -62,7 +63,7 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen> {
               Text(context.t('scanProductBody'), style: const TextStyle(color: AppColors.ink2, height: 1.45)),
               const SizedBox(height: 10),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.tips_and_updates_outlined, size: 18, color: AppColors.wood),
+                const Icon(PhosphorIconsRegular.lightbulb, size: 18, color: AppColors.wood),
                 const SizedBox(width: 6),
                 Expanded(child: Text(context.t('scanTips'), style: const TextStyle(color: AppColors.muted, fontSize: 13, height: 1.4))),
               ]),
@@ -74,7 +75,7 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen> {
           Row(children: [
             Expanded(
               child: _CaptureOption(
-                icon: Icons.photo_library_outlined,
+                icon: PhosphorIconsRegular.images,
                 title: context.t('takePhotos'),
                 subtitle: _photos.isEmpty ? context.t('minPhotos') : '${_photos.length} ${context.t('photosSelected')}',
                 selected: _photos.isNotEmpty && _video == null,
@@ -87,7 +88,7 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: _CaptureOption(
-                icon: Icons.videocam_outlined,
+                icon: PhosphorIconsRegular.videoCamera,
                 title: context.t('recordVideo'),
                 subtitle: _video?.name ?? '≤ 3 min · 1080p',
                 selected: _video != null,
@@ -107,7 +108,7 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen> {
           FilledButton.icon(
             key: const Key('scan-upload'),
             onPressed: ready && !_busy ? _upload : null,
-            icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.cloud_upload_outlined),
+            icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(PhosphorIconsRegular.cloudArrowUp),
             label: Text(context.t(_busy ? 'uploading' : 'upload')),
           ),
         ]),
@@ -145,7 +146,7 @@ class _OrbitGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Glass(
         strong: true,
-        child: SizedBox(height: 120, child: CustomPaint(painter: _OrbitPainter(), child: const Center(child: Icon(Icons.chair_rounded, size: 40, color: AppColors.ink)))),
+        child: SizedBox(height: 120, child: CustomPaint(painter: _OrbitPainter(), child: const Center(child: Icon(PhosphorIconsFill.armchair, size: 40, color: AppColors.ink)))),
       );
 }
 
@@ -271,7 +272,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                     strong: true,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        const Icon(Icons.error_outline_rounded, color: AppColors.bad),
+                        const Icon(PhosphorIconsRegular.warningCircle, color: AppColors.bad),
                         const SizedBox(width: 8),
                         Expanded(child: Text(scan['failure_message'] ?? scan['status_label'], style: const TextStyle(fontWeight: FontWeight.w600))),
                       ]),
@@ -288,7 +289,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                   _Calibration(calibration: scan['calibration']),
                   const SizedBox(height: 12),
                   Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final (key, icon) in [('flip', Icons.flip_rounded), ('turn', Icons.rotate_90_degrees_ccw_rounded), ('front_back', Icons.swap_horiz_rounded)])
+                    for (final (key, icon) in [('flip', PhosphorIconsRegular.flipHorizontal), ('turn', PhosphorIconsRegular.arrowCounterClockwise), ('front_back', PhosphorIconsRegular.arrowsLeftRight)])
                       OutlinedButton.icon(
                         onPressed: _busy ? null : () => _post('adjust', {'corrections': [...(scan['corrections'] as List), key]}),
                         icon: Icon(icon, size: 18),
@@ -301,7 +302,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                       child: FilledButton.icon(
                         key: const Key('scan-approve'),
                         onPressed: _busy || scan['can_approve'] != true ? null : () => _post('approve'),
-                        icon: const Icon(Icons.check_rounded),
+                        icon: const Icon(PhosphorIconsRegular.check),
                         label: Text(context.t('approve')),
                       ),
                     ),
@@ -361,7 +362,7 @@ class _Calibration extends StatelessWidget {
       strong: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(ok ? Icons.verified_rounded : Icons.straighten_rounded, color: ok ? AppColors.ok : AppColors.bad),
+          Icon(ok ? PhosphorIconsFill.sealCheck : PhosphorIconsRegular.ruler, color: ok ? AppColors.ok : AppColors.bad),
           const SizedBox(width: 8),
           Text(context.t('measured'), style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),

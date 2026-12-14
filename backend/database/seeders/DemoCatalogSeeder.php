@@ -11,9 +11,8 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Local demo data: three stores with published products, each with a
- * furniture-shaped 3D model at its exact dimensions and catalog photos
- * rendered from that model.
+ * Local demo data: three stores with published products, each with a real
+ * 3D model (Poly Haven, CC0) and a cut-out photo of the same piece.
  */
 class DemoCatalogSeeder extends Seeder
 {
@@ -30,7 +29,7 @@ class DemoCatalogSeeder extends Seeder
                 'role' => 'merchant',
             ]);
             $store = Store::firstOrNew(['user_id' => $owner->id]);
-            $store->fill(['store_name' => $s['name'], 'wilaya' => $s['wilaya'], 'phone' => $s['phone'], 'description' => $s['description'], 'is_active' => true]);
+            $store->fill(['store_name' => $s['name'], 'wilaya' => $s['wilaya'], 'phone' => $s['store_phone'] ?? $s['phone'], 'description' => $s['description'], 'is_active' => true]);
             foreach (['logo' => "stores/$key-logo.png", 'cover_image' => "stores/$key-cover.jpg"] as $field => $file) {
                 if (is_file(DemoCatalog::dir($file))) {
                     $disk->put("stores/demo/$key-".basename($file), file_get_contents(DemoCatalog::dir($file)));
@@ -43,23 +42,25 @@ class DemoCatalogSeeder extends Seeder
 
         foreach (DemoCatalog::PRODUCTS as $key => [$storeKey, $name, $slug, $price, $l, $w, $h, $palette]) {
             $store = $stores[$storeKey];
-            $product = $store->products()->firstOrCreate(['name' => $name], [
+            $product = $store->products()->updateOrCreate(['name' => $name], [
                 'category_id' => $categories[$slug],
                 'price' => $price,
                 'length' => $l,
                 'width' => $w,
                 'height' => $h,
                 'scan_status' => 'approved',
+                'description' => DemoCatalog::DESCRIPTIONS[$key] ?? null,
             ]);
 
             $model = "products/{$product->id}/models/demo.glb";
-            $disk->put($model, GlbFurniture::make($slug, $l / 100, $w / 100, $h / 100, $palette));
+            $real = DemoCatalog::dir("models/$key.glb");
+            $disk->put($model, is_file($real) ? file_get_contents($real) : GlbFurniture::make($slug, $l / 100, $w / 100, $h / 100, $palette));
 
             $product->images()->delete();
-            foreach (['', '-2'] as $i => $suffix) {
-                $photo = DemoCatalog::dir("products/$key$suffix.jpg");
+            foreach (["$key.jpg", "$key.png"] as $i => $file) {
+                $photo = DemoCatalog::dir("products/$file");
                 if (is_file($photo)) {
-                    $path = "products/{$product->id}/images/$key$suffix.jpg";
+                    $path = "products/{$product->id}/images/$file";
                     $disk->put($path, file_get_contents($photo));
                     $product->images()->create(['url' => $path, 'sort_order' => $i]);
                 }

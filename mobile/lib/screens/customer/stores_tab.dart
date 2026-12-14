@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n.dart';
@@ -30,7 +31,7 @@ class _StoresTabState extends State<StoresTab> {
           Text(context.t('stores'), style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 12),
           TextField(
-            decoration: InputDecoration(hintText: context.t('search'), prefixIcon: const Icon(Icons.search_rounded)),
+            decoration: InputDecoration(hintText: context.t('search'), prefixIcon: const Icon(PhosphorIconsRegular.magnifyingGlass)),
             onSubmitted: (v) => setState(() { _search = v.trim(); _version++; }),
           ),
           const SizedBox(height: 12),
@@ -39,7 +40,7 @@ class _StoresTabState extends State<StoresTab> {
               key: ValueKey(_version),
               load: () async => (await api.get('/stores', {'search': _search}))['data'] as List,
               builder: (context, stores, _) => stores.isEmpty
-                  ? EmptyState(icon: Icons.storefront_outlined, text: context.t('noResults'))
+                  ? EmptyState(icon: PhosphorIconsRegular.storefront, text: context.t('noResults'))
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 110),
                       itemCount: stores.length,
@@ -72,7 +73,7 @@ class _StoreTile extends StatelessWidget {
               Text(store['store_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
               const SizedBox(height: 3),
               Row(children: [
-                const Icon(Icons.place_outlined, size: 14, color: AppColors.muted),
+                const Icon(PhosphorIconsRegular.mapPin, size: 14, color: AppColors.muted),
                 const SizedBox(width: 3),
                 Text(store['wilaya'] ?? '—', style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                 const SizedBox(width: 10),
@@ -80,7 +81,7 @@ class _StoreTile extends StatelessWidget {
               ]),
             ]),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+          const Icon(PhosphorIconsRegular.caretRight, color: AppColors.muted),
         ]),
       );
 
@@ -110,7 +111,7 @@ class StoreScreen extends StatelessWidget {
               if (store['description'] != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(store['description'], style: const TextStyle(color: AppColors.muted))),
               Expanded(
                 child: products.isEmpty
-                    ? EmptyState(icon: Icons.chair_outlined, text: context.t('noResults'))
+                    ? EmptyState(icon: PhosphorIconsRegular.armchair, text: context.t('noResults'))
                     : ProductGrid(products: products, onTap: (p) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductScreen(productId: p['id'])))),
               ),
             ]),

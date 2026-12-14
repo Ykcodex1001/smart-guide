@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -64,14 +65,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _login,
                           keyboardType: TextInputType.emailAddress,
-                          decoration: InputDecoration(labelText: context.t('phoneOrEmail'), prefixIcon: const Icon(Icons.person_outline_rounded)),
+                          decoration: InputDecoration(labelText: context.t('phoneOrEmail'), prefixIcon: const Icon(PhosphorIconsRegular.user)),
                           validator: (v) => (v ?? '').trim().isEmpty ? context.tr('required') : null,
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _password,
                           obscureText: true,
-                          decoration: InputDecoration(labelText: context.t('password'), prefixIcon: const Icon(Icons.lock_outline_rounded)),
+                          decoration: InputDecoration(labelText: context.t('password'), prefixIcon: const Icon(PhosphorIconsRegular.lockSimple)),
                           validator: (v) => (v ?? '').isEmpty ? context.tr('required') : null,
                           onFieldSubmitted: (_) => _submit(),
                         ),
@@ -119,7 +120,7 @@ class _Logo extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.25), blurRadius: 24, offset: const Offset(0, 10))],
           ),
-          child: const Icon(Icons.weekend_rounded, color: Colors.white, size: 38),
+          child: const Icon(PhosphorIconsRegular.couch, color: Colors.white, size: 38),
         ),
       );
 }

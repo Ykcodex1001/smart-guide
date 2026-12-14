@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/l10n.dart';
@@ -39,7 +40,7 @@ class ProfileTab extends StatelessWidget {
                 key: const Key('logout'),
                 tooltip: context.t('logout'),
                 onPressed: () => context.read<Session>().logout(),
-                icon: const Icon(Icons.logout_rounded),
+                icon: const Icon(PhosphorIconsRegular.signOut),
               ),
             ]),
           ),

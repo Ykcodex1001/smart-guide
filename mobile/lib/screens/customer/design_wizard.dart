@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -59,7 +60,7 @@ class _DesignWizardState extends State<DesignWizard> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Row(children: [
-            if (_step > 0) IconButton(onPressed: () => setState(() => _step = _step == 3 ? 2 : _step - 1), icon: const Icon(Icons.arrow_back_rounded)),
+            if (_step > 0) IconButton(onPressed: () => setState(() => _step = _step == 3 ? 2 : _step - 1), icon: const Icon(PhosphorIconsRegular.arrowLeft)),
             Text(context.t('designMyRoom'), style: Theme.of(context).textTheme.headlineMedium),
           ]),
         ),
@@ -110,7 +111,7 @@ class _DesignWizardState extends State<DesignWizard> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(color: AppColors.ink, borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.add_rounded, color: Colors.white),
+                child: const Icon(PhosphorIconsRegular.plus, color: Colors.white),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -194,7 +195,7 @@ class _DesignWizardState extends State<DesignWizard> {
                   }
                 }),
                 child: Row(children: [
-                  Icon(_stores.contains(s['id']) ? Icons.check_circle_rounded : Icons.circle_outlined, color: _stores.contains(s['id']) ? AppColors.ink : AppColors.muted),
+                  Icon(_stores.contains(s['id']) ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.circle, color: _stores.contains(s['id']) ? AppColors.ink : AppColors.muted),
                   const SizedBox(width: 10),
                   Expanded(child: Text(s['store_name'], style: const TextStyle(fontWeight: FontWeight.w600))),
                   Text('${s['wilaya'] ?? ''} · ${s['products_count']} ${context.t('productsCount')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
@@ -206,7 +207,7 @@ class _DesignWizardState extends State<DesignWizard> {
           FilledButton.icon(
             key: const Key('generate'),
             onPressed: _storeMode != 'all' && _stores.isEmpty ? null : _generate,
-            icon: const Icon(Icons.auto_awesome_rounded),
+            icon: const Icon(PhosphorIconsFill.sparkle),
             label: Text(context.t('generate')),
           ),
         ]),
@@ -223,7 +224,7 @@ class _DesignWizardState extends State<DesignWizard> {
       );
     }
     if (_error != null) {
-      return EmptyState(icon: Icons.info_outline_rounded, text: _error!['message'] ?? context.t('error'), action: context.t('retry'), onAction: () => setState(() => _step = 1));
+      return EmptyState(icon: PhosphorIconsRegular.info, text: _error!['message'] ?? context.t('error'), action: context.t('retry'), onAction: () => setState(() => _step = 1));
     }
     final results = _results ?? [];
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 110), children: [
@@ -278,8 +279,8 @@ class _RoomTile extends StatelessWidget {
                 style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
           ]),
         ),
-        IconButton(onPressed: onEdit, icon: const Icon(Icons.edit_outlined, size: 20)),
-        if (selected) const Icon(Icons.check_circle_rounded),
+        IconButton(onPressed: onEdit, icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 20)),
+        if (selected) const Icon(PhosphorIconsFill.checkCircle),
       ]),
     );
   }
@@ -306,7 +307,7 @@ class DesignCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(child: Text(design['name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-          if (onDelete != null) IconButton(onPressed: onDelete, icon: const Icon(Icons.delete_outline_rounded, size: 20, color: AppColors.muted)),
+          if (onDelete != null) IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash, size: 20, color: AppColors.muted)),
         ]),
         const SizedBox(height: 10),
         SizedBox(
@@ -343,7 +344,7 @@ class DesignCard extends StatelessWidget {
         ],
         const SizedBox(height: 14),
         Row(children: [
-          Expanded(child: FilledButton.icon(key: Key('open3d-${design['id']}'), onPressed: onOpen, icon: const Icon(Icons.view_in_ar_rounded, size: 18), label: Text(context.t('open3d')))),
+          Expanded(child: FilledButton.icon(key: Key('open3d-${design['id']}'), onPressed: onOpen, icon: const Icon(PhosphorIconsFill.cube, size: 18), label: Text(context.t('open3d')))),
           if (onSave != null) ...[const SizedBox(width: 8), OutlinedButton(onPressed: onSave, child: Text(context.t('save')))],
           if (onInquiry != null) ...[const SizedBox(width: 8), OutlinedButton(onPressed: onInquiry, child: Text(context.t('sendInquiry')))],
         ]),

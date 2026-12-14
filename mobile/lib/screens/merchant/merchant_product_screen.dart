@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
@@ -86,7 +87,7 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                   child: p['model_3d_url'] != null
                       ? View3D(url: Config.modelViewer(p['model_3d_url'], lang: locale))
                       : Glass(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.view_in_ar_outlined, size: 40, color: AppColors.muted),
+                          const Icon(PhosphorIconsRegular.cube, size: 40, color: AppColors.muted),
                           const SizedBox(height: 8),
                           Text(context.t('noModel'), style: const TextStyle(color: AppColors.muted)),
                         ]))),
@@ -101,10 +102,10 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                     reload();
                   },
                   child: Row(children: [
-                    const Icon(Icons.view_in_ar_rounded, color: AppColors.wood),
+                    const Icon(PhosphorIconsFill.cube, color: AppColors.wood),
                     const SizedBox(width: 10),
                     Expanded(child: Text('${context.t('scanStatus')}: ${latest['status_label']}', style: const TextStyle(fontWeight: FontWeight.w600))),
-                    const Icon(Icons.chevron_right_rounded),
+                    const Icon(PhosphorIconsRegular.caretRight),
                   ]),
                 ),
               ],
@@ -122,12 +123,12 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                             }
                             reload();
                           },
-                    icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                    icon: const Icon(PhosphorIconsRegular.camera, size: 18),
                     label: Text(context.t('scanProduct')),
                   ),
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton.icon(onPressed: _busy ? null : _uploadGlb, icon: const Icon(Icons.upload_file_rounded, size: 18), label: Text(context.t('uploadModel'))),
+                OutlinedButton.icon(onPressed: _busy ? null : _uploadGlb, icon: const Icon(PhosphorIconsRegular.fileArrowUp, size: 18), label: Text(context.t('uploadModel'))),
               ]),
               if (!p['is_published'] && blockers.isNotEmpty) ...[
                 const SizedBox(height: 14),
@@ -137,7 +138,7 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                     Text(context.t('blockers'), style: const TextStyle(fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     for (final b in blockers)
-                      Row(children: [const Icon(Icons.error_outline_rounded, size: 16, color: AppColors.bad), const SizedBox(width: 6), Text(context.t('blocker_$b'))]),
+                      Row(children: [const Icon(PhosphorIconsRegular.warningCircle, size: 16, color: AppColors.bad), const SizedBox(width: 6), Text(context.t('blocker_$b'))]),
                   ]),
                 ),
               ],
@@ -158,7 +159,7 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProductFormScreen(product: p)));
                     reload();
                   },
-                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  icon: const Icon(PhosphorIconsRegular.pencilSimple, size: 18),
                   label: Text(context.t('edit')),
                 ),
                 const SizedBox(width: 8),
@@ -169,7 +170,7 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                             await _api.delete('/merchant/products/${p['id']}');
                             if (context.mounted) Navigator.of(context).pop();
                           }),
-                  icon: const Icon(Icons.delete_outline_rounded, color: AppColors.bad),
+                  icon: const Icon(PhosphorIconsRegular.trash, color: AppColors.bad),
                 ),
               ]),
             ]);

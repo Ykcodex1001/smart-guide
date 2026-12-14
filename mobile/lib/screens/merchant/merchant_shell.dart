@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../core/icons.dart';
 
 import '../../core/l10n.dart';
 import '../../widgets/common.dart';
@@ -39,10 +40,10 @@ class _MerchantShellState extends State<MerchantShell> {
       extendBody: true,
       body: AppBackground(child: IndexedStack(index: _index, children: tabs)),
       bottomNavigationBar: GlassNavBar(index: _index, onTap: _go, items: [
-        (Icons.space_dashboard_outlined, Icons.space_dashboard_rounded, context.t('dashboard')),
-        (Icons.chair_outlined, Icons.chair_rounded, context.t('myProducts')),
-        (Icons.inbox_outlined, Icons.inbox_rounded, context.t('inquiries')),
-        (Icons.storefront_outlined, Icons.storefront_rounded, context.t('myStore')),
+        (PhosphorIconsRegular.squaresFour, PhosphorIconsFill.squaresFour, context.t('dashboard')),
+        (PhosphorIconsRegular.armchair, PhosphorIconsFill.armchair, context.t('myProducts')),
+        (PhosphorIconsRegular.tray, PhosphorIconsFill.tray, context.t('inquiries')),
+        (PhosphorIconsRegular.storefront, PhosphorIconsFill.storefront, context.t('myStore')),
       ]),
     );
   }
