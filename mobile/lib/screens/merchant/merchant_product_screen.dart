@@ -104,7 +104,7 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                   child: Row(children: [
                     const Icon(PhosphorIconsFill.cube, color: AppColors.wood),
                     const SizedBox(width: 10),
-                    Expanded(child: Text('${context.t('scanStatus')}: ${latest['status_label']}', style: const TextStyle(fontWeight: FontWeight.w600))),
+                    Expanded(child: Text('${context.t('scanStatus')}: ${latest['status_label']}', style: const TextStyle(fontWeight: FontWeight.w500))),
                     const Icon(PhosphorIconsRegular.caretRight),
                   ]),
                 ),
@@ -135,7 +135,7 @@ class _MerchantProductScreenState extends State<MerchantProductScreen> {
                 Glass(
                   strong: true,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(context.t('blockers'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(context.t('blockers'), style: const TextStyle(fontWeight: FontWeight.w500)),
                     const SizedBox(height: 6),
                     for (final b in blockers)
                       Row(children: [const Icon(PhosphorIconsRegular.warningCircle, size: 16, color: AppColors.bad), const SizedBox(width: 6), Text(context.t('blocker_$b'))]),

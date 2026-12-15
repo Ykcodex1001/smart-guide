@@ -58,7 +58,7 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen> {
           Glass(
             strong: true,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(widget.product['name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              Text(widget.product['name'], style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
               const SizedBox(height: 6),
               Text(context.t('scanProductBody'), style: const TextStyle(color: AppColors.ink2, height: 1.45)),
               const SizedBox(height: 10),
@@ -132,7 +132,7 @@ class _CaptureOption extends StatelessWidget {
         child: Column(children: [
           Icon(icon, size: 30, color: selected ? AppColors.wood : AppColors.ink),
           const SizedBox(height: 8),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
           const SizedBox(height: 2),
           Text(subtitle, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
         ]),
@@ -146,7 +146,7 @@ class _OrbitGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Glass(
         strong: true,
-        child: SizedBox(height: 120, child: CustomPaint(painter: _OrbitPainter(), child: const Center(child: Icon(PhosphorIconsFill.armchair, size: 40, color: AppColors.ink)))),
+        child: SizedBox(height: 120, child: CustomPaint(painter: _OrbitPainter(), child: const Center(child: Icon(PhosphorIconsFill.armchair, size: 40, color: AppColors.sageDeep)))),
       );
 }
 
@@ -254,7 +254,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
       appBar: AppBar(title: Text(context.t('scanStatus'))),
       body: AppBackground(
         child: scan == null
-            ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.ink))
+            ? const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.sage))
             : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 40), children: [
                 _Steps(current: scan['status'], steps: steps),
                 const SizedBox(height: 14),
@@ -264,7 +264,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                     child: Row(children: [
                       const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.2, color: AppColors.wood)),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(scan['status_label'], style: const TextStyle(fontWeight: FontWeight.w600))),
+                      Expanded(child: Text(scan['status_label'], style: const TextStyle(fontWeight: FontWeight.w500))),
                     ]),
                   ),
                 if (scan['status'] == 'capture_rejected' || scan['status'] == 'failed')
@@ -274,7 +274,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                       Row(children: [
                         const Icon(PhosphorIconsRegular.warningCircle, color: AppColors.bad),
                         const SizedBox(width: 8),
-                        Expanded(child: Text(scan['failure_message'] ?? scan['status_label'], style: const TextStyle(fontWeight: FontWeight.w600))),
+                        Expanded(child: Text(scan['failure_message'] ?? scan['status_label'], style: const TextStyle(fontWeight: FontWeight.w500))),
                       ]),
                       for (final a in (scan['capture']?['advice'] as List? ?? []))
                         Padding(padding: const EdgeInsets.only(top: 8), child: Text('• ${a['message']}', style: const TextStyle(color: AppColors.ink2))),
@@ -364,7 +364,7 @@ class _Calibration extends StatelessWidget {
         Row(children: [
           Icon(ok ? PhosphorIconsFill.sealCheck : PhosphorIconsRegular.ruler, color: ok ? AppColors.ok : AppColors.bad),
           const SizedBox(width: 8),
-          Text(context.t('measured'), style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(context.t('measured'), style: const TextStyle(fontWeight: FontWeight.w500)),
         ]),
         const SizedBox(height: 8),
         for (final k in ['length', 'width', 'height'])

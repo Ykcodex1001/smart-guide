@@ -27,12 +27,12 @@ class ProfileTab extends StatelessWidget {
               CircleAvatar(
                 radius: 26,
                 backgroundColor: AppColors.ink,
-                child: Text((user['full_name'] ?? '?').toString().characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+                child: Text((user['full_name'] ?? '?').toString().characters.first.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w500)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(user['full_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  Text(user['full_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
                   Text(user['phone'] ?? '', style: const TextStyle(color: AppColors.muted)),
                 ]),
               ),
@@ -47,7 +47,7 @@ class ProfileTab extends StatelessWidget {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(children: [Text(context.t('language'), style: const TextStyle(fontWeight: FontWeight.w600)), const Spacer(), const LanguageSwitch()]),
+          child: Row(children: [Text(context.t('language'), style: const TextStyle(fontWeight: FontWeight.w500)), const Spacer(), const LanguageSwitch()]),
         ),
         Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 0), child: SectionTitle(context.t('myInquiries'))),
         const Expanded(child: InquiriesList()),

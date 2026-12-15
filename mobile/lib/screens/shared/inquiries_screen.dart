@@ -70,7 +70,7 @@ class _InquiryTile extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Text(merchant ? who['full_name'] : who['store_name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            child: Text(merchant ? who['full_name'] : who['store_name'], style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
           ),
           StatusChip(context.t(status), color: inquiryStatusColor(status)),
         ]),
@@ -84,14 +84,14 @@ class _InquiryTile extends StatelessWidget {
               SizedBox(width: 38, height: 38, child: NetImage(it['thumbnail_url'], radius: 10)),
               const SizedBox(width: 10),
               Expanded(child: Text('${it['name']}  ×${it['quantity']}', maxLines: 1, overflow: TextOverflow.ellipsis)),
-              PriceText(it['subtotal'], style: const TextStyle(fontWeight: FontWeight.w600)),
+              PriceText(it['subtotal'], style: const TextStyle(fontWeight: FontWeight.w500)),
             ]),
           ),
         const Divider(height: 18),
         Row(children: [
           Text(context.t('total'), style: const TextStyle(color: AppColors.muted)),
           const Spacer(),
-          PriceText(inquiry['total_price'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          PriceText(inquiry['total_price'], style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
         ]),
         if ((inquiry['message'] ?? '').toString().isNotEmpty) ...[
           const SizedBox(height: 8),

@@ -77,7 +77,7 @@ class _StoreTabState extends State<StoreTab> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_loaded) return const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.ink));
+    if (!_loaded) return const Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.sage));
     return SafeArea(
       bottom: false,
       child: Form(

@@ -64,7 +64,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(children: [
             Icon(icon, color: selected ? Colors.white : AppColors.ink),
             const SizedBox(height: 6),
-            Text(context.t(role), style: TextStyle(color: selected ? Colors.white : AppColors.ink, fontWeight: FontWeight.w600)),
+            Text(context.t(role), style: TextStyle(color: selected ? Colors.white : AppColors.ink, fontWeight: FontWeight.w500)),
           ]),
         ),
       ),

@@ -118,7 +118,7 @@ class _DesignWizardState extends State<DesignWizard> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(context.t('newRoom'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  Text(context.t('newRoom'), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
                   Text(context.t('measureRoomBody'), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                 ]),
               ),
@@ -199,7 +199,7 @@ class _DesignWizardState extends State<DesignWizard> {
                 child: Row(children: [
                   Icon(_stores.contains(s['id']) ? PhosphorIconsFill.checkCircle : PhosphorIconsRegular.circle, color: _stores.contains(s['id']) ? AppColors.sageDeep : AppColors.muted),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(s['store_name'], style: const TextStyle(fontWeight: FontWeight.w600))),
+                  Expanded(child: Text(s['store_name'], style: const TextStyle(fontWeight: FontWeight.w500))),
                   Text('${s['wilaya'] ?? ''} · ${s['products_count']} ${context.t('productsCount')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                 ]),
               ),
@@ -276,7 +276,7 @@ class _RoomTile extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(room['name'], style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+            Text(room['name'], style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
             Text('${context.t(room['room_type'])} · ${(d['length'] as num).round()}×${(d['width'] as num).round()}×${(d['height'] as num).round()} ${context.t('cm')} · ${(room['openings'] as List).length} ${context.t('openings').toLowerCase()}',
                 style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
           ]),

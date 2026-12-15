@@ -94,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(context.t('noAccount'), style: const TextStyle(color: AppColors.muted)),
                     TextButton(
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RegisterScreen())),
-                      child: Text(context.t('register'), style: const TextStyle(color: AppColors.wood, fontWeight: FontWeight.w600)),
+                      child: Text(context.t('register'), style: const TextStyle(color: AppColors.wood, fontWeight: FontWeight.w500)),
                     ),
                   ]),
                 ]),

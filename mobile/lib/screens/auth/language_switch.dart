@@ -25,7 +25,7 @@ class LanguageSwitch extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(color: session.locale == entry.key ? AppColors.ink : Colors.transparent, borderRadius: BorderRadius.circular(9)),
               child: Text(entry.value,
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: session.locale == entry.key ? Colors.white : AppColors.ink2)),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: session.locale == entry.key ? Colors.white : AppColors.ink2)),
             ),
           ),
       ]),

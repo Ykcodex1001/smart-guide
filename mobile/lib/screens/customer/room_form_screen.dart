@@ -205,7 +205,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(context.t('scanRoom'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      Text(context.t('scanRoom'), style: const TextStyle(fontWeight: FontWeight.w500)),
                       Text(context.t('scanRoomBody'), style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
                     ]),
                   ),
@@ -336,7 +336,7 @@ class _OpeningEditor extends StatelessWidget {
         Row(children: [
           Icon(opening.type == 'door' ? PhosphorIconsRegular.door : PhosphorIconsRegular.frameCorners, color: AppColors.wood),
           const SizedBox(width: 8),
-          Text(context.t(opening.type), style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text(context.t(opening.type), style: const TextStyle(fontWeight: FontWeight.w500)),
           const Spacer(),
           DropdownButton<String>(
             value: opening.wall,
@@ -416,7 +416,7 @@ class _PlanPainter extends CustomPainter {
           ..strokeWidth = 1.5);
       }
     }
-    final style = const TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w600);
+    final style = const TextStyle(fontSize: 11, color: AppColors.muted, fontWeight: FontWeight.w500);
     void label(String text, Offset at) {
       final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr)..layout();
       tp.paint(canvas, at - Offset(tp.width / 2, tp.height / 2));

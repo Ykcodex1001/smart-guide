@@ -70,7 +70,7 @@ class _StoreTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(store['store_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+              Text(store['store_name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
               const SizedBox(height: 3),
               Row(children: [
                 const Icon(PhosphorIconsRegular.mapPin, size: 14, color: AppColors.muted),
@@ -88,7 +88,7 @@ class _StoreTile extends StatelessWidget {
   Widget _initial(String name) => Container(
         decoration: BoxDecoration(color: AppColors.woodSoft, borderRadius: BorderRadius.circular(16)),
         alignment: Alignment.center,
-        child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.wood)),
+        child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500, color: AppColors.wood)),
       );
 }
 

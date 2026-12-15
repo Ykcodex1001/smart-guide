@@ -92,7 +92,7 @@ class _RoomEditorScreenState extends State<RoomEditorScreen> {
                         child: Text(
                           context.t('sendInquiry'),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],

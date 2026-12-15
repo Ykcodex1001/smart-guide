@@ -84,9 +84,9 @@ class _ProductRow extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(product['name'], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(product['name'], maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
             const SizedBox(height: 2),
-            PriceText(product['price'], style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink2)),
+            PriceText(product['price'], style: const TextStyle(fontWeight: FontWeight.w500, color: AppColors.ink2)),
             const SizedBox(height: 6),
             Wrap(spacing: 6, children: [
               StatusChip(context.t(published ? 'published' : 'draft'), color: published ? AppColors.ok : AppColors.muted),

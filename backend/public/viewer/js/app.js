@@ -15,7 +15,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildRoom, updateWallCutaway } from './room.js';
-import { findFreeSpot, footprint, placementIssue, resolveWalker } from './collision.js';
+import { findFreeSpot, footprint, frontSpace, placementIssue, resolveWalker } from './collision.js';
 import { amount, money, setLang, t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -402,12 +402,12 @@ async function redo() {
 function rotateSelected() {
   const item = state.items.get(state.selected)?.data;
   if (!item) return;
-  // Try the next quarter turns until one fits.
+  // Next quarter turn that fits and leaves room to use the piece (never facing a wall).
   for (const step of [90, 180, 270]) {
     const r = (item.rotation_y + step) % 360;
-    if (!placementIssue(item, item.position, r, state.room, others(item.id))) {
-      return run(moveOp(item.id, { position: item.position, rotation_y: r }));
-    }
+    if (placementIssue(item, item.position, r, state.room, others(item.id))) continue;
+    if (frontSpace(item, item.position, r, state.room) < 40) continue;
+    return run(moveOp(item.id, { position: item.position, rotation_y: r }));
   }
   toast(t('noSpace'), true);
 }
@@ -786,7 +786,7 @@ window.SmartRoom = {
     return choose(product);
   },
   reload: loadDesign,
-  footprint, placementIssue,
+  footprint, placementIssue, frontSpace,
 };
 
 if (!window.SMARTROOM_MANUAL_INIT) init();

@@ -73,3 +73,17 @@ export function resolveWalker(p, room, items, radius = 0.25) {
   }
   return p;
 }
+
+/**
+ * Free space (cm) in front of a piece: from its front edge to the wall it
+ * faces. rotation 0 faces +z, 90 +x, 180 -z, 270 -x.
+ */
+export function frontSpace(item, pos, rot, room) {
+  const f = footprint(item, pos, rot);
+  switch (((Math.round(rot / 90) % 4) + 4) % 4) {
+    case 0: return room.width - f.z1;
+    case 1: return room.length - f.x1;
+    case 2: return f.z0;
+    default: return f.x0;
+  }
+}

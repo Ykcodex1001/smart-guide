@@ -41,7 +41,7 @@ class _Root extends StatelessWidget {
     final s = context.watch<Session>();
     final Widget page;
     if (!s.ready) {
-      page = const Scaffold(body: AppBackground(child: Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.ink))));
+      page = const Scaffold(body: AppBackground(child: Center(child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.sage))));
     } else if (!s.onboarded) {
       page = const OnboardingScreen();
     } else if (!s.signedIn) {
