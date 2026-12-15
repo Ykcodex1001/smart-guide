@@ -9,13 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Design extends Model
 {
-    protected $fillable = ['room_id', 'name', 'budget', 'total_price', 'design_status'];
+    protected $fillable = ['room_id', 'name', 'budget', 'total_price', 'design_status', 'render_status', 'render_path', 'render_error', 'rendered_at'];
 
     protected function casts(): array
     {
         return [
             'budget' => 'decimal:2',
             'total_price' => 'decimal:2',
+            'rendered_at' => 'datetime',
         ];
     }
 

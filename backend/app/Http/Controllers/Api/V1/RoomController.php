@@ -72,6 +72,10 @@ class RoomController extends Controller
             'floor_plan.openings.*.width' => ['required', 'numeric', 'gt:0'],
             'floor_plan.openings.*.height' => ['required', 'numeric', 'gt:0'],
             'floor_plan.openings.*.bottom' => ['nullable', 'numeric', 'min:0'],
+            'floor_plan.source' => ['sometimes', Rule::in(['arcore', 'drawn'])],
+            // Colors measured during an AR scan (camera pixels at the aimed point).
+            'wall_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'floor_color' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
         ]);
 
         // validate() keeps only keys that have rules: pass the full scan on.
@@ -91,7 +95,9 @@ class RoomController extends Controller
             $model = $request->user()->rooms()->create([
                 'name' => $data['name'],
                 'room_type' => $data['room_type'],
-                'capture_source' => isset($data['captured_room']) ? 'roomplan' : 'floor_plan',
+                'capture_source' => isset($data['captured_room']) ? 'roomplan' : (($data['floor_plan']['source'] ?? null) === 'arcore' ? 'arcore' : 'floor_plan'),
+                'wall_color' => isset($data['wall_color']) ? strtolower($data['wall_color']) : null,
+                'floor_color' => isset($data['floor_color']) ? strtolower($data['floor_color']) : null,
                 'length' => $room['length'],
                 'width' => $room['width'],
                 'height' => $room['height'],

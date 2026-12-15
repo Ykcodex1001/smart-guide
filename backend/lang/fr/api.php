@@ -24,6 +24,11 @@ return [
         'engine_error' => 'Le design n’a pas pu être généré. Réessayez.',
         'bad_request' => 'Le design n’a pas pu être généré. Réessayez.',
     ],
+    'render' => [
+        'empty' => 'Ajoutez d’abord des meubles au design.',
+        'working' => 'Photo réaliste en préparation… cela peut prendre quelques minutes.',
+        'failed' => 'La photo réaliste n’a pas pu être créée. Réessayez.',
+    ],
     'scan' => [
         'already_running' => 'Un scan de ce produit est déjà en cours.',
         'not_in_review' => 'Ce scan n’attend pas de validation.',

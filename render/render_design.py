@@ -197,7 +197,8 @@ def box(name, x0, x1, y0, y1, z0, z1, mat):
 def build_room(room, skip_walls=()):
     L, W, H = room['length'], room['width'], room['height']
     if room.get('floor_texture'):
-        floor_mat = textured('Floor', room['floor_texture'], room.get('floor_tile', 2.0), rough_add=0.18)
+        floor_mat = textured('Floor', room['floor_texture'], room.get('floor_tile', 2.0), rough_add=0.18,
+                             tint=hex_rgba(room['floor_color']) if room.get('floor_color') else None, tint_amount=0.55)
     else:
         floor_mat = wood_floor(hex_rgba(room.get('floor_color') or '#c9a27a'))
     box('floor', 0, L, -0.02, 0, 0, W, floor_mat)
@@ -370,7 +371,7 @@ def camera(room, shot, fixed=None):
         eye = (L / 2 + L * 0.05, max(L, W) * 1.35, W + max(L, W) * 0.75)
         look = (L / 2, 0.2, W / 2)
     else:
-        cam_data.lens = 20
+        cam_data.lens = 18
         # Real-estate style shot: search eye positions along the walls and keep
         # the one that sees the most furniture with nothing right in front of it.
         items = ITEMS or [{'x': L / 2, 'z': W / 2}]
@@ -380,23 +381,31 @@ def camera(room, shot, fixed=None):
         steps = 12
         candidates = [(m + (L - 2 * m) * k / steps, z) for k in range(steps + 1) for z in (m, W - m)]
         candidates += [(x, m + (W - 2 * m) * k / steps) for k in range(steps + 1) for x in (m, L - m)]
+        def clearance(ex, ez, i):
+            """Distance from the eye to the item's footprint (0 inside)."""
+            sx, sz = (i.get('size') or [0.6, 0.6])
+            dx = max(abs(ex - i['x']) - sx / 2, 0)
+            dz = max(abs(ez - i['z']) - sz / 2, 0)
+            return math.hypot(dx, dz)
+
         for ex, ez in candidates:
             tx, tz = L - ex, W - ez  # aim across the room
             tx, tz = (tx + L / 2) / 2, (tz + W / 2) / 2
             heading = math.atan2(tz - ez, tx - ex)
             seen = 0
-            nearest = min(math.hypot(ex - i['x'], ez - i['z']) for i in items)
+            nearest = min(clearance(ex, ez, i) for i in items)
             for i in items:
                 a = math.atan2(i['z'] - ez, i['x'] - ex) - heading
                 a = (a + math.pi) % (2 * math.pi) - math.pi
                 if abs(a) < half_fov and math.hypot(i['x'] - ex, i['z'] - ez) > 1.2:
                     seen += 1
-            score = seen * 2 + min(nearest, 1.6) * 3
+            # See many pieces, but never stand on or right next to one.
+            score = seen * 2 + min(nearest, 0.9) * 8
             if score > best_score:
                 best, best_score = (ex, ez, tx, tz), score
         ex, ez, tx, tz = best
-        eye = (ex, 1.35, ez)
-        look = (tx, 0.8, tz)
+        eye = (ex, 1.55, ez)
+        look = (tx, 0.55, tz)
     cam.location = ours_to_blender(*eye)
     cam.rotation_euler = vec_to_euler([l - e for l, e in zip(ours_to_blender(*look), cam.location)])
     return cam

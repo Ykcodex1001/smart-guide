@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\DesignController;
 use App\Http\Controllers\Api\V1\DesignItemController;
+use App\Http\Controllers\Api\V1\DesignRenderController;
 use App\Http\Controllers\Api\V1\InquiryController;
 use App\Http\Controllers\Api\V1\KiriWebhookController;
 use App\Http\Controllers\Api\V1\Merchant\ScanController;
@@ -58,6 +59,8 @@ Route::prefix('v1')->group(function () {
             Route::delete('products/{item}', [DesignItemController::class, 'destroy']);
             Route::post('validate-budget', [DesignItemController::class, 'validateBudget']);
             Route::post('recalculate', [DesignItemController::class, 'recalculate']);
+            Route::post('render', [DesignRenderController::class, 'store']);
+            Route::get('render', [DesignRenderController::class, 'show']);
         });
 
         Route::post('inquiries', [InquiryController::class, 'store']);

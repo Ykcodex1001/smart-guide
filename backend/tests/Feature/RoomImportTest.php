@@ -66,6 +66,24 @@ class RoomImportTest extends TestCase
         $this->assertRoom($res->json('data'));
     }
 
+    public function test_imports_an_android_arcore_scan_with_measured_colors(): void
+    {
+        Sanctum::actingAs(User::factory()->create(['role' => 'customer']));
+        $plan = $this->plan() + ['source' => 'arcore'];
+        $this->postJson('/api/v1/rooms/import', [
+            'name' => 'Chambre', 'room_type' => 'bedroom', 'floor_plan' => $plan,
+            'wall_color' => '#A8C3B0', 'floor_color' => '#b88150',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.capture_source', 'arcore')
+            ->assertJsonPath('data.appearance.wall_color', '#a8c3b0')
+            ->assertJsonPath('data.appearance.floor_color', '#b88150')
+            ->assertJsonPath('data.appearance.from_photos', true);
+
+        $this->postJson('/api/v1/rooms/import', ['name' => 'X', 'room_type' => 'bedroom', 'floor_plan' => $plan, 'wall_color' => 'green'])
+            ->assertUnprocessable();
+    }
+
     public function test_imports_an_apple_roomplan_scan(): void
     {
         Sanctum::actingAs(User::factory()->create());

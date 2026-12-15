@@ -42,6 +42,17 @@ return [
         'timeout' => (int) env('AI_ENGINE_TIMEOUT', 30),
     ],
 
+    // Photorealistic renders of designs (Blender as a Python module, Cycles on CPU).
+    'render' => [
+        'python' => env('RENDER_PYTHON', '/opt/blender-venv/bin/python'),
+        'script' => env('RENDER_SCRIPT', base_path('../render/render_design.py')),
+        'assets' => env('RENDER_ASSETS', base_path('../render/assets')),
+        'samples' => (int) env('RENDER_SAMPLES', 64),
+        'width' => (int) env('RENDER_WIDTH', 900),
+        'height' => (int) env('RENDER_HEIGHT', 1560),
+        'timeout' => (int) env('RENDER_TIMEOUT', 1500),
+    ],
+
     'scan' => [
         // kiri: KIRI Engine cloud photogrammetry (needs KIRI_API_KEY); local: experimental CPU pipeline.
         'provider' => env('SCAN_PROVIDER', env('KIRI_API_KEY') ? 'kiri' : 'local'),

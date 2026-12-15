@@ -3,6 +3,7 @@ import 'dart:io' show File;
 
 import 'package:apple_spatial_capture/apple_spatial_capture.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../core/icons.dart';
 import 'package:provider/provider.dart';
@@ -17,20 +18,38 @@ import '../../widgets/glass.dart';
 const roomTypes = ['bedroom', 'living-room', 'dining-room', 'office', 'kids-room'];
 const walls = ['north', 'east', 'south', 'west'];
 
-/// Whether this device can scan rooms with Apple RoomPlan (iPhone/iPad with LiDAR).
+/// Android room scan (ARCore, android/.../RoomScanActivity.kt).
+const _arcore = MethodChannel('smartroom/arcore');
+
+/// Whether this device can scan rooms: Apple RoomPlan (iPhone/iPad with LiDAR)
+/// or ARCore on Android (most recent phones, no LiDAR needed).
 Future<bool> roomScanSupported() async {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return false;
+  if (kIsWeb) return false;
   try {
-    return await AppleSpatialCapture.platform.isRoomPlanSupported();
-  } catch (_) {
-    return false;
-  }
+    if (defaultTargetPlatform == TargetPlatform.android) return await _arcore.invokeMethod<bool>('isSupported') ?? false;
+    if (defaultTargetPlatform == TargetPlatform.iOS) return await AppleSpatialCapture.platform.isRoomPlanSupported();
+  } catch (_) {}
+  return false;
 }
 
-/// Runs RoomPlan, then imports the captured room (dimensions, doors, windows).
+/// Scans the room (RoomPlan on iOS, ARCore on Android), then imports it
+/// (dimensions, doors, windows, and on Android the measured colors).
 /// Returns the created room, or null when cancelled.
 Future<Map<String, dynamic>?> scanRoomWithLidar(BuildContext context, {required String name, required String type}) async {
   final api = context.read<Session>().api;
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    final json = await _arcore.invokeMethod<String>('scanRoom', {'lang': context.read<Session>().locale});
+    if (json == null) return null;
+    final scan = jsonDecode(json) as Map<String, dynamic>;
+    final res = await api.post('/rooms/import', {
+      'name': name,
+      'room_type': type,
+      'floor_plan': {'walls': scan['walls'], 'openings': scan['openings'], 'source': 'arcore'},
+      if (scan['wall_color'] != null) 'wall_color': scan['wall_color'],
+      if (scan['floor_color'] != null) 'floor_color': scan['floor_color'],
+    });
+    return res['data'] as Map<String, dynamic>;
+  }
   final usdzPath = await AppleSpatialCapture.platform.startRoomPlanCapture();
   if (usdzPath == null) return null;
   // The plugin writes RoomPlan's CapturedRoom JSON next to the 3D export.

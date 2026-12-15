@@ -7,6 +7,8 @@ import '../../core/l10n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../widgets/glass.dart';
+import '../../widgets/common.dart';
+import 'render_screen.dart';
 import 'room_editor_screen.dart';
 import 'room_form_screen.dart';
 
@@ -306,7 +308,7 @@ class DesignCard extends StatelessWidget {
       strong: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Text(design['name'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+          Expanded(child: Text(design['name'], style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16))),
           if (onDelete != null) IconButton(onPressed: onDelete, icon: const Icon(PhosphorIconsRegular.trash, size: 20, color: AppColors.muted)),
         ]),
         const SizedBox(height: 10),
@@ -316,12 +318,12 @@ class DesignCard extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(width: 6),
-            itemBuilder: (_, i) => SizedBox(width: 58, child: NetImage(items[i]['thumbnail_url'], radius: 12)),
+            itemBuilder: (_, i) => ProductImage(items[i]['thumbnail_url'], size: 58, radius: 14, padding: 3),
           ),
         ),
         const SizedBox(height: 12),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          PriceText(design['total_price'], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 20)),
+          PriceText(design['total_price'], style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 21)),
           const SizedBox(width: 8),
           Text('/ ${formatMoney(design['budget'], locale)}', style: const TextStyle(color: AppColors.muted)),
           const Spacer(),
@@ -330,7 +332,7 @@ class DesignCard extends StatelessWidget {
         const SizedBox(height: 8),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(value: used, minHeight: 5, backgroundColor: AppColors.line, color: over ? AppColors.bad : AppColors.ok),
+          child: LinearProgressIndicator(value: used, minHeight: 5, backgroundColor: AppColors.line, color: over ? AppColors.bad : AppColors.sage),
         ),
         const SizedBox(height: 6),
         Text(over ? context.t('overBudget') : '${context.t('remaining')}: ${formatMoney(design['remaining_budget'], locale)}',
@@ -345,6 +347,16 @@ class DesignCard extends StatelessWidget {
         const SizedBox(height: 14),
         Row(children: [
           Expanded(child: FilledButton.icon(key: Key('open3d-${design['id']}'), onPressed: onOpen, icon: const Icon(PhosphorIconsFill.cube, size: 18), label: Text(context.t('open3d')))),
+          const SizedBox(width: 8),
+          Tooltip(
+            message: context.t('realPhoto'),
+            child: OutlinedButton(
+              key: Key('photo-${design['id']}'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(50, 50), padding: EdgeInsets.zero),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RenderScreen(designId: design['id'], total: design['total_price']))),
+              child: Semantics(label: context.t('realPhoto'), child: const Icon(PhosphorIconsFill.sparkle, size: 20, color: AppColors.orange)),
+            ),
+          ),
           if (onSave != null) ...[const SizedBox(width: 8), OutlinedButton(onPressed: onSave, child: Text(context.t('save')))],
           if (onInquiry != null) ...[const SizedBox(width: 8), OutlinedButton(onPressed: onInquiry, child: Text(context.t('sendInquiry')))],
         ]),

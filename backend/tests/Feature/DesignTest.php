@@ -9,7 +9,11 @@ use App\Models\Room;
 use App\Models\Store;
 use App\Models\User;
 use Database\Seeders\CategorySeeder;
+use App\Support\Media;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -184,5 +188,59 @@ class DesignTest extends TestCase
         $this->postJson("/api/v1/designs/{$design['id']}/recalculate")->assertOk()
             ->assertJsonPath('data.total_price', $design['total_price'] + 5000)
             ->assertJsonCount(1, 'price_changes');
+    }
+
+    public function test_realistic_photo_renders_exactly_the_designs_products(): void
+    {
+        Storage::fake(Media::DISK);
+        foreach (Product::all() as $p) {
+            Storage::disk(Media::DISK)->put("products/{$p->id}/model.glb", 'glb');
+            $p->update(['model_3d_url' => "products/{$p->id}/model.glb"]);
+        }
+        $this->room->update(['wall_color' => '#95c9a6', 'floor_color' => '#b88150']);
+        $design = $this->generate()->assertCreated()->json('data.0');
+
+        $scene = null;
+        Process::fake(function (PendingProcess $process) use (&$scene) {
+            $cmd = $process->command;
+            $scene = json_decode(file_get_contents($cmd[2]), true);
+            $img = imagecreatetruecolor(8, 8);
+            imagepng($img, $cmd[3]);
+
+            return Process::result();
+        });
+
+        $this->getJson("/api/v1/designs/{$design['id']}/render")->assertOk()->assertJsonPath('data.status', 'none');
+        $res = $this->postJson("/api/v1/designs/{$design['id']}/render")->assertAccepted();
+        // The queue runs synchronously in tests: the photo is ready.
+        $res = $this->getJson("/api/v1/designs/{$design['id']}/render")->assertOk()
+            ->assertJsonPath('data.status', 'done')
+            ->assertJsonPath('data.stale', false);
+        $this->assertStringEndsWith('.jpg', $res->json('data.url'));
+        Storage::disk(Media::DISK)->assertExists(Design::find($design['id'])->render_path);
+
+        // Same products, same places, the room's real size, colors and door.
+        $this->assertCount(count($design['items']), $scene['items']);
+        foreach ($design['items'] as $i => $item) {
+            $this->assertEqualsWithDelta($item['position']['x'], $scene['items'][$i]['x'], 0.001);
+            $this->assertStringEndsWith("products/{$item['product_id']}/model.glb", $scene['items'][$i]['model']);
+        }
+        $this->assertEqualsWithDelta(4.2, $scene['room']['length'], 0.001);
+        $this->assertSame('#95c9a6', $scene['room']['wall_color']);
+        $this->assertSame(['type' => 'door', 'wall' => 'south', 'start' => 3, 'width' => 0.9, 'bottom' => 0, 'height' => 2.1], $scene['room']['openings'][0]);
+
+        // Someone else's design: not found.
+        Sanctum::actingAs(User::factory()->create());
+        $this->postJson("/api/v1/designs/{$design['id']}/render")->assertNotFound();
+    }
+
+    public function test_failed_render_is_reported(): void
+    {
+        $design = $this->generate()->assertCreated()->json('data.0');
+        // No 3D models on these products: the render cannot run.
+        $this->postJson("/api/v1/designs/{$design['id']}/render", [], ['Accept-Language' => 'ar'])->assertAccepted();
+        $this->getJson("/api/v1/designs/{$design['id']}/render", ['Accept-Language' => 'ar'])
+            ->assertJsonPath('data.status', 'failed')
+            ->assertJsonPath('data.message', 'تعذر إنشاء الصورة الواقعية. حاول مرة أخرى.');
     }
 }

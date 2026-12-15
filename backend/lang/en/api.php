@@ -24,6 +24,11 @@ return [
         'engine_error' => 'The design could not be generated. Please try again.',
         'bad_request' => 'The design could not be generated. Please try again.',
     ],
+    'render' => [
+        'empty' => 'Add furniture to the design first.',
+        'working' => 'Preparing the realistic photo… this can take a few minutes.',
+        'failed' => 'The realistic photo could not be created. Please try again.',
+    ],
     'scan' => [
         'already_running' => 'A scan of this product is already being processed.',
         'not_in_review' => 'This scan is not waiting for review.',

@@ -9,6 +9,7 @@ class L10n {
 
   static const Map<String, Map<String, String>> strings = {
     'ar': {
+      'realPhoto': 'صورة واقعية', 'realPhotoTitle': 'هكذا ستبدو غرفتك', 'realPhotoBody': 'نفس القطع الحقيقية في نفس أماكنها، بأبعاد غرفتك وألوانها وإضاءة النهار من نافذتها.', 'realPhotoWorking': 'نحضّر صورة واقعية لغرفتك', 'realPhotoWait': 'دقيقتان تقريبًا',
       'back': 'رجوع',
       'homeTitle': 'اكتشف أثاثًا حقيقيًا لغرفتك', 'searchHint': 'ابحث عن أثاث أو متجر', 'heroTitle': 'صمّم غرفتك بالـ 3D', 'heroBody': 'أثاث حقيقي في حدود ميزانيتك', 'heroGo': 'ابدأ', 'categories': 'الفئات', 'tryInRoom': 'جرّبه في غرفتي', 'turn360': '360° · 3D',
       'appName': 'سمارت فورنتشر',
@@ -30,7 +31,7 @@ class L10n {
       'inStock': 'متوفر', 'contactStore': 'اتصل بالمتجر', 'description': 'الوصف', 'category': 'الفئة',
       'stepRoom': 'الغرفة', 'stepBudget': 'الميزانية', 'stepStores': 'المتاجر', 'stepResult': 'النتيجة',
       'chooseRoom': 'اختر غرفة', 'newRoom': 'غرفة جديدة', 'myRooms': 'غرفي',
-      'scanRoom': 'مسح الغرفة (LiDAR)', 'scanRoomBody': 'الأبعاد والأبواب والنوافذ تلقائيًا بالآيفون/الآيباد المزود بـ LiDAR.',
+      'scanRoom': 'مسح الغرفة بالكاميرا (AR)', 'scanRoomBody': 'الأبعاد والأبواب والنوافذ والألوان: آيفون بـ LiDAR أو هاتف أندرويد يدعم ARCore.',
       'measureRoom': 'إدخال الأبعاد', 'measureRoomBody': 'أدخل الطول والعرض والارتفاع وضع الأبواب والنوافذ على المخطط.',
       'scanUnsupported': 'هذا الجهاز لا يدعم المسح التلقائي. أدخل الأبعاد يدويًا.',
       'roomName': 'اسم الغرفة', 'roomType': 'نوع الغرفة', 'length': 'الطول', 'width': 'العرض', 'height': 'الارتفاع',
@@ -64,6 +65,7 @@ class L10n {
       'minPhotos': 'يلزم 20 صورة على الأقل', 'picked': 'تم الاختيار', 'upload': 'رفع', 'uploading': 'جارٍ الرفع...',
     },
     'fr': {
+      'realPhoto': 'Photo réaliste', 'realPhotoTitle': 'Voici votre pièce', 'realPhotoBody': 'Les mêmes vrais meubles aux mêmes places, avec les dimensions, les couleurs et la lumière du jour de votre pièce.', 'realPhotoWorking': 'Nous préparons une photo réaliste de votre pièce', 'realPhotoWait': 'environ deux minutes',
       'back': 'Retour',
       'homeTitle': 'Des meubles réels pour votre pièce', 'searchHint': 'Chercher un meuble ou un magasin', 'heroTitle': 'Votre pièce en 3D', 'heroBody': 'De vrais meubles, dans votre budget', 'heroGo': 'Commencer', 'categories': 'Catégories', 'tryInRoom': 'Essayer dans ma pièce', 'turn360': '360° · 3D',
       'appName': 'Smart Furniture',
@@ -85,7 +87,7 @@ class L10n {
       'inStock': 'En stock', 'contactStore': 'Contacter le magasin', 'description': 'Description', 'category': 'Catégorie',
       'stepRoom': 'Pièce', 'stepBudget': 'Budget', 'stepStores': 'Magasins', 'stepResult': 'Résultat',
       'chooseRoom': 'Choisir une pièce', 'newRoom': 'Nouvelle pièce', 'myRooms': 'Mes pièces',
-      'scanRoom': 'Scanner la pièce (LiDAR)', 'scanRoomBody': 'Dimensions, portes et fenêtres automatiquement avec un iPhone/iPad LiDAR.',
+      'scanRoom': 'Scanner la pièce (AR)', 'scanRoomBody': 'Dimensions, portes, fenêtres et couleurs : iPhone LiDAR ou téléphone Android compatible ARCore.',
       'measureRoom': 'Saisir les dimensions', 'measureRoomBody': 'Entrez longueur, largeur, hauteur et placez portes et fenêtres sur le plan.',
       'scanUnsupported': 'Cet appareil ne permet pas le scan automatique. Saisissez les dimensions.',
       'roomName': 'Nom de la pièce', 'roomType': 'Type de pièce', 'length': 'Longueur', 'width': 'Largeur', 'height': 'Hauteur',
@@ -119,6 +121,7 @@ class L10n {
       'minPhotos': 'Il faut au moins 20 photos', 'picked': 'Sélectionné', 'upload': 'Envoyer', 'uploading': 'Envoi...',
     },
     'en': {
+      'realPhoto': 'Realistic photo', 'realPhotoTitle': 'This is your room', 'realPhotoBody': 'The same real furniture in the same places, with your room’s size, colors and daylight from its windows.', 'realPhotoWorking': 'Preparing a realistic photo of your room', 'realPhotoWait': 'about two minutes',
       'back': 'Back',
       'homeTitle': 'Discover real furniture for your room', 'searchHint': 'Search furniture or a store', 'heroTitle': 'Design your room in 3D', 'heroBody': 'Real furniture within your budget', 'heroGo': 'Start', 'categories': 'Categories', 'tryInRoom': 'Try it in my room', 'turn360': '360° · 3D',
       'appName': 'Smart Furniture',
@@ -140,7 +143,7 @@ class L10n {
       'inStock': 'In stock', 'contactStore': 'Contact the store', 'description': 'Description', 'category': 'Category',
       'stepRoom': 'Room', 'stepBudget': 'Budget', 'stepStores': 'Stores', 'stepResult': 'Result',
       'chooseRoom': 'Choose a room', 'newRoom': 'New room', 'myRooms': 'My rooms',
-      'scanRoom': 'Scan the room (LiDAR)', 'scanRoomBody': 'Dimensions, doors and windows automatically with a LiDAR iPhone/iPad.',
+      'scanRoom': 'Scan the room (AR)', 'scanRoomBody': 'Dimensions, doors, windows and colors: LiDAR iPhone or ARCore Android phone.',
       'measureRoom': 'Enter dimensions', 'measureRoomBody': 'Enter length, width and height, and place doors and windows on the plan.',
       'scanUnsupported': 'This device cannot scan rooms automatically. Enter the dimensions instead.',
       'roomName': 'Room name', 'roomType': 'Room type', 'length': 'Length', 'width': 'Width', 'height': 'Height',

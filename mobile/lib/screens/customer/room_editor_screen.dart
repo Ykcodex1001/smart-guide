@@ -9,6 +9,7 @@ import '../../core/theme.dart';
 import '../../widgets/glass.dart';
 import '../../widgets/view3d/view3d.dart';
 import 'inquiry_sheet.dart';
+import 'render_screen.dart';
 
 /// Full-screen interactive 3D room (walk, move, rotate, replace, delete, add).
 class RoomEditorScreen extends StatefulWidget {
@@ -58,6 +59,15 @@ class _RoomEditorScreenState extends State<RoomEditorScreen> {
                 label: MaterialLocalizations.of(context).backButtonTooltip,
                 onTap: () => Navigator.of(context).pop(_saved),
                 child: const Icon(PhosphorIconsRegular.arrowLeft),
+              ),
+              const SizedBox(width: 8),
+              Glass(
+                strong: true,
+                radius: 16,
+                padding: const EdgeInsets.all(10),
+                label: context.t('realPhoto'),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RenderScreen(designId: widget.designId))),
+                child: const Icon(PhosphorIconsFill.sparkle, color: AppColors.orange),
               ),
               const SizedBox(width: 8),
               Flexible(
