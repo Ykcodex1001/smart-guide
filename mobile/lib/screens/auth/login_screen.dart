@@ -3,11 +3,13 @@ import '../../core/icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
+import '../../core/config.dart';
 import '../../core/l10n.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../widgets/glass.dart';
 import 'language_switch.dart';
+import 'server_sheet.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -40,6 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<Session>(); // refresh when the server address changes
     return Scaffold(
       body: AppBackground(
         child: SafeArea(
@@ -49,14 +52,33 @@ class _LoginScreenState extends State<LoginScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Align(alignment: AlignmentDirectional.centerEnd, child: LanguageSwitch()),
+                  Row(children: [
+                    IconButton(
+                      key: const Key('server-button'),
+                      tooltip: context.t('server'),
+                      onPressed: () => showServerSheet(context),
+                      icon: const Icon(PhosphorIconsRegular.globeSimple, color: AppColors.muted),
+                    ),
+                    const Spacer(),
+                    const LanguageSwitch(),
+                  ]),
                   const SizedBox(height: 28),
                   const _Logo(),
                   const SizedBox(height: 18),
                   Text(context.t('appName'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineMedium),
                   const SizedBox(height: 6),
                   Text(context.t('tagline'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted, height: 1.4)),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 10),
+                  // Which server the app talks to (tap to change: shop computer or hosted server).
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: () => showServerSheet(context),
+                      icon: const Icon(PhosphorIconsRegular.globeSimple, size: 15),
+                      label: Text('${context.t('server')}: ${Uri.parse(Config.host).authority}',
+                          textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                   Glass(
                     padding: const EdgeInsets.all(20),
                     child: Form(

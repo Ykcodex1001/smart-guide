@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'config.dart';
 
 /// Signed-in user, token and language; persisted between launches.
 class Session extends ChangeNotifier {
@@ -17,6 +18,7 @@ class Session extends ChangeNotifier {
 
   Future<void> restore() async {
     final prefs = await SharedPreferences.getInstance();
+    Config.custom = prefs.getString('server');
     locale = prefs.getString('locale') ?? 'ar';
     onboarded = prefs.getBool('onboarded') ?? false;
     api.locale = locale;
@@ -38,6 +40,18 @@ class Session extends ChangeNotifier {
     user = res['user'];
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('token', api.token!);
+    notifyListeners();
+  }
+
+  /// Use another server (e.g. the shop's computer or a hosted one).
+  Future<void> setServer(String? host) async {
+    final prefs = await SharedPreferences.getInstance();
+    Config.custom = (host == null || host.isEmpty) ? null : Config.normalize(host);
+    if (Config.custom == null) {
+      await prefs.remove('server');
+    } else {
+      await prefs.setString('server', Config.custom!);
+    }
     notifyListeners();
   }
 

@@ -17,3 +17,4 @@ unity-3d/[Ll]ibrary/
 unity-3d/[Tt]emp/
 unity-3d/[Bb]uild/
 unity-3d/[Ll]ogs/
+docker/.test-ca.crt

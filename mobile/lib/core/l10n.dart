@@ -9,6 +9,7 @@ class L10n {
 
   static const Map<String, Map<String, String>> strings = {
     'ar': {
+      'server': 'عنوان الخادم', 'serverHelp': 'عنوان الحاسوب أو الخادم الذي يشغّل المنصة، مثال: http://192.168.1.20:8000', 'serverUnreachable': 'تعذر الاتصال بهذا الخادم. تحقق من العنوان ومن أن الهاتف على نفس الشبكة.', 'serverDefault': 'العنوان الافتراضي',
       'merchant_role': 'التاجر', 'newRequests': 'طلبات جديدة', 'all3d': 'كلها بالـ 3D', 'publishedProducts': 'منتجات منشورة', 'scanNewTitle': 'صوّر منتجًا جديدًا', 'startScan': 'ابدأ السكان', 'latestRequests': 'آخر الطلبات', 'noRequestsYet': 'لا توجد طلبات بعد',
       'realPhoto': 'صورة واقعية', 'realPhotoTitle': 'هكذا ستبدو غرفتك', 'realPhotoBody': 'نفس القطع الحقيقية في نفس أماكنها، بأبعاد غرفتك وألوانها وإضاءة النهار من نافذتها.', 'realPhotoWorking': 'نحضّر صورة واقعية لغرفتك', 'realPhotoWait': 'دقيقتان تقريبًا',
       'back': 'رجوع',
@@ -66,6 +67,7 @@ class L10n {
       'minPhotos': 'يلزم 20 صورة على الأقل', 'picked': 'تم الاختيار', 'upload': 'رفع', 'uploading': 'جارٍ الرفع...',
     },
     'fr': {
+      'server': 'Adresse du serveur', 'serverHelp': 'Adresse de l’ordinateur ou du serveur qui fait tourner la plateforme, ex. http://192.168.1.20:8000', 'serverUnreachable': 'Serveur injoignable. Vérifiez l’adresse et que le téléphone est sur le même réseau.', 'serverDefault': 'Adresse par défaut',
       'merchant_role': 'Marchand', 'newRequests': 'Nouvelles demandes', 'all3d': 'tous en 3D', 'publishedProducts': 'Produits publiés', 'scanNewTitle': 'Photographiez un nouveau produit', 'startScan': 'Lancer le scan', 'latestRequests': 'Dernières demandes', 'noRequestsYet': 'Aucune demande pour l’instant',
       'realPhoto': 'Photo réaliste', 'realPhotoTitle': 'Voici votre pièce', 'realPhotoBody': 'Les mêmes vrais meubles aux mêmes places, avec les dimensions, les couleurs et la lumière du jour de votre pièce.', 'realPhotoWorking': 'Nous préparons une photo réaliste de votre pièce', 'realPhotoWait': 'environ deux minutes',
       'back': 'Retour',
@@ -123,6 +125,7 @@ class L10n {
       'minPhotos': 'Il faut au moins 20 photos', 'picked': 'Sélectionné', 'upload': 'Envoyer', 'uploading': 'Envoi...',
     },
     'en': {
+      'server': 'Server address', 'serverHelp': 'Address of the computer or server running the platform, e.g. http://192.168.1.20:8000', 'serverUnreachable': 'Cannot reach this server. Check the address and that the phone is on the same network.', 'serverDefault': 'Default address',
       'merchant_role': 'Merchant', 'newRequests': 'New requests', 'all3d': 'all in 3D', 'publishedProducts': 'Published products', 'scanNewTitle': 'Photograph a new product', 'startScan': 'Start the scan', 'latestRequests': 'Latest requests', 'noRequestsYet': 'No requests yet',
       'realPhoto': 'Realistic photo', 'realPhotoTitle': 'This is your room', 'realPhotoBody': 'The same real furniture in the same places, with your room’s size, colors and daylight from its windows.', 'realPhotoWorking': 'Preparing a realistic photo of your room', 'realPhotoWait': 'about two minutes',
       'back': 'Back',

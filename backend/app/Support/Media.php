@@ -15,7 +15,16 @@ final class Media
             return null;
         }
 
-        return str_starts_with($path, 'http') ? $path : Storage::disk(self::DISK)->url($path);
+        if (str_starts_with($path, 'http')) {
+            return $path;
+        }
+        // In a request, link to the host the app used to reach us (a phone on
+        // the shop's Wi-Fi calls http://192.168.x.x:8000, not APP_URL).
+        if (! app()->runningInConsole() && request()->getHost() !== '') {
+            return url('storage/'.ltrim($path, '/'));
+        }
+
+        return Storage::disk(self::DISK)->url($path);
     }
 
     public static function delete(?string ...$paths): void
