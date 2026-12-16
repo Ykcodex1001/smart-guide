@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Product digitization: the merchant films or photographs the product, the
@@ -38,7 +39,15 @@ class ScanController extends Controller
             'photos' => ['required_if:method,photos', 'array', 'min:'.KiriEngine::MIN_IMAGES, 'max:'.KiriEngine::MAX_IMAGES],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'video' => ['required_if:method,video', 'file', 'mimetypes:video/mp4,video/quicktime,video/x-m4v,video/webm', 'max:512000'],
+            // How many photos the app sent: PHP silently drops files above its
+            // max_file_uploads limit (20 by default), so check none were lost.
+            'photos_count' => ['nullable', 'integer', 'min:1', 'max:'.KiriEngine::MAX_IMAGES],
         ]);
+        if ($data['method'] === 'photos' && isset($data['photos_count']) && count($request->file('photos', [])) < $data['photos_count']) {
+            throw ValidationException::withMessages(['photos' => __('api.scan.upload_truncated', [
+                'received' => count($request->file('photos', [])), 'sent' => $data['photos_count'],
+            ])]);
+        }
 
         abort_if($product->scanJobs()->whereIn('status', ScanJob::ACTIVE)->exists(), 409, __('api.scan.already_running'));
 

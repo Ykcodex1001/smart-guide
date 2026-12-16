@@ -50,8 +50,9 @@ engine to ship, same rendering on Android, iOS and the web.
 # API
 cd backend && composer install && cp .env.example .env && php artisan key:generate
 php artisan migrate --seed && php artisan storage:link
-php artisan serve                 # http://localhost:8000
-php artisan queue:work --timeout=1800   # scans and realistic photos
+# php/uploads.ini lets a product scan upload up to 300 photos (PHP keeps 20 by default)
+PHP_INI_SCAN_DIR=:./php php artisan serve                       # http://localhost:8000
+PHP_INI_SCAN_DIR=:./php php artisan queue:work --timeout=1800   # scans and realistic photos
 
 # App (web for a quick look; Android/iOS on a device for the scans)
 cd mobile && flutter run -d chrome

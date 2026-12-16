@@ -115,11 +115,11 @@ class ScanTest extends TestCase
         $this->assertCount(20, glob($scan->path('uploads/*')));
 
         Http::fake([
-            'api.kiriengine.app/api/v1/open/photo/image' => Http::response(['code' => 0, 'msg' => 'success', 'data' => ['serialize' => 'abc123', 'calculateType' => 1], 'ok' => true]),
+            'api.kiriengine.app/api/v1/open/photo/image' => Http::response(['code' => 200, 'msg' => 'success', 'data' => ['serialize' => 'abc123', 'calculateType' => 1], 'ok' => true]),
             'api.kiriengine.app/api/v1/open/model/getStatus*' => Http::sequence()
-                ->push(['code' => 0, 'data' => ['serialize' => 'abc123', 'status' => 0], 'ok' => true])
-                ->push(['code' => 0, 'data' => ['serialize' => 'abc123', 'status' => 2], 'ok' => true]),
-            'api.kiriengine.app/api/v1/open/model/getModelZip*' => Http::response(['code' => 0, 'data' => ['modelUrl' => 'https://cdn.kiri.test/m.zip', 'serialize' => 'abc123'], 'ok' => true]),
+                ->push(['code' => 200, 'data' => ['serialize' => 'abc123', 'status' => 0], 'ok' => true])
+                ->push(['code' => 200, 'data' => ['serialize' => 'abc123', 'status' => 2], 'ok' => true]),
+            'api.kiriengine.app/api/v1/open/model/getModelZip*' => Http::response(['code' => 200, 'data' => ['modelUrl' => 'https://cdn.kiri.test/m.zip', 'serialize' => 'abc123'], 'ok' => true]),
             'cdn.kiri.test/*' => Http::response($this->zipWithGlb()),
         ]);
 
@@ -171,6 +171,21 @@ class ScanTest extends TestCase
             ->assertJsonPath('data.status', 'capture_rejected')
             ->assertJsonPath('data.capture.advice.0.code', 'move_slower_or_hold_steady');
         $this->assertSame('failed', $this->product->fresh()->scan_status);
+    }
+
+    public function test_lost_photos_are_reported_instead_of_scanning_fewer(): void
+    {
+        // The app sent 36 photos but only 20 arrived (PHP max_file_uploads).
+        $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", [
+            'method' => 'photos', 'photos_count' => 36, 'photos' => $this->photos(20),
+        ], ['Accept-Language' => 'ar'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.photos.0', fn ($m) => str_contains($m, '20') && str_contains($m, '36'));
+        $this->assertSame(0, $this->product->scanJobs()->count());
+
+        $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", [
+            'method' => 'photos', 'photos_count' => 20, 'photos' => $this->photos(20),
+        ])->assertAccepted();
     }
 
     public function test_model_with_wrong_size_cannot_be_approved_and_can_be_reoriented(): void

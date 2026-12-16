@@ -37,7 +37,7 @@ class _ScanCaptureScreenState extends State<ScanCaptureScreen> {
       final api = context.read<Session>().api;
       final res = _video != null
           ? await api.multipart('/merchant/products/${widget.product['id']}/scan', fields: {'method': 'video'}, files: {'video': [_video!]})
-          : await api.multipart('/merchant/products/${widget.product['id']}/scan', fields: {'method': 'photos'}, files: {'photos[]': _photos});
+          : await api.multipart('/merchant/products/${widget.product['id']}/scan', fields: {'method': 'photos', 'photos_count': '${_photos.length}'}, files: {'photos[]': _photos});
       if (mounted) Navigator.of(context).pop(res['data']);
     } on ApiException catch (e) {
       setState(() => _error = e.fieldErrors.values.isNotEmpty ? e.fieldErrors.values.first : e.message);

@@ -50,6 +50,13 @@ class KiriEngine
             'textureSmoothing' => '0',
         ]);
 
+        // A credit is spent as soon as KIRI accepts the photos: keep its task
+        // reference whenever it is there, even if the reply looks unusual.
+        $serialize = $response->json('data.serialize');
+        if ($response->successful() && is_string($serialize) && $serialize !== '') {
+            return $serialize;
+        }
+
         return $this->data($response)['serialize'] ?? throw new RuntimeException('kiri_no_serialize');
     }
 
@@ -87,7 +94,10 @@ class KiriEngine
     private function data($response): array
     {
         $body = $response->json() ?? [];
-        if (! $response->successful() || ($body['code'] ?? -1) !== 0) {
+        // The live API answers {"code": 200, "msg": "success", "ok": true, "data": ...}
+        // (the docs show code 0): accept either, and anything flagged ok.
+        $ok = ($body['ok'] ?? false) === true || in_array($body['code'] ?? null, [0, 200], true);
+        if (! $response->successful() || ! $ok) {
             $reason = match ($response->status()) {
                 401 => 'kiri_unauthorized',
                 403 => 'kiri_no_credit',

@@ -6,15 +6,32 @@ import cv2
 import numpy as np
 
 MIN_SHORT_SIDE = 720  # px
-MIN_SHARPNESS = 60.0  # variance of the Laplacian; lower means blurry
+MIN_SHARPNESS = 50.0  # see sharpness(): sharp photos score in the hundreds, blurred ones ~10
 MIN_BRIGHTNESS = 40
 MAX_BRIGHTNESS = 220
 MIN_IMAGES = 20  # photogrammetry needs heavy overlap between views
 DUPLICATE_DIFF = 2.0  # mean abs difference (0-255) below which two frames are near-identical
 
 
-def sharpness(gray: np.ndarray) -> float:
-    return float(cv2.Laplacian(gray, cv2.CV_64F).var())
+def sharpness(gray: np.ndarray, grid: int = 8, percentile: float = 90) -> float:
+    """Focus of the sharpest parts of the photo (where the product is).
+
+    Measured per tile, keeping the 90th percentile: a plain wall or the sky
+    behind a sharp product does not count against it, while a missed focus or
+    a shaken phone blurs every tile. Second derivatives are taken along x and
+    along y and the weaker one is kept, so shake in one direction (motion
+    blur) is caught too.
+    """
+    g = gray.astype(np.float64)
+    dxx = cv2.Sobel(g, cv2.CV_64F, 2, 0, ksize=3)
+    dyy = cv2.Sobel(g, cv2.CV_64F, 0, 2, ksize=3)
+    h, w = g.shape
+    tiles = []
+    for i in range(grid):
+        for j in range(grid):
+            ys, xs = slice(i * h // grid, (i + 1) * h // grid), slice(j * w // grid, (j + 1) * w // grid)
+            tiles.append(min(dxx[ys, xs].var(), dyy[ys, xs].var()))
+    return float(np.percentile(tiles, percentile))
 
 
 def assess(image: np.ndarray) -> dict:

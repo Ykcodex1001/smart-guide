@@ -30,6 +30,7 @@ return [
         'failed' => 'La photo réaliste n’a pas pu être créée. Réessayez.',
     ],
     'scan' => [
+        'upload_truncated' => 'Seulement :received photos reçues sur :sent. Réessayez ; si cela se répète, le serveur limite le nombre de photos (max_file_uploads).',
         'already_running' => 'Un scan de ce produit est déjà en cours.',
         'not_in_review' => 'Ce scan n’attend pas de validation.',
         'wrong_size' => 'Le modèle scanné ne correspond pas aux dimensions du produit. Vérifiez les dimensions, corrigez l’orientation ou refaites le scan.',
