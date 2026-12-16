@@ -44,7 +44,15 @@ The 3D room is a three.js page served by the backend and shown in the app
 (WebView). It replaced the Unity option of the specification: no separate
 engine to ship, same rendering on Android, iOS and the web.
 
-## Run it locally
+## Run it with Docker (one computer, phone on the same Wi-Fi)
+
+```bash
+docker compose up -d --build     # API + 3D viewer + jobs + MySQL, demo data on first start
+```
+
+Then install `smart-furniture.apk` and set the server (globe icon on the login screen) to `http://<computer-ip>:8000`. Step-by-step guide in Arabic: [`docs/INSTALL-ar.md`](docs/INSTALL-ar.md).
+
+## Run it locally (development)
 
 ```bash
 # API

@@ -1,0 +1,64 @@
+# Run the whole platform on one computer or server:
+#   docker compose up -d --build
+# then in the app (login screen, globe icon): http://<this computer's IP>:8000
+services:
+  db:
+    image: public.ecr.aws/docker/library/mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: smart_furniture
+      MYSQL_USER: smart
+      MYSQL_PASSWORD: smart-furniture-db
+      MYSQL_ROOT_PASSWORD: smart-furniture-root
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-psmart-furniture-root"]
+      interval: 5s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        WITH_RENDER: "1"   # 0 = smaller image, without realistic photos
+    image: smart-furniture
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment: &env
+      ROLE: app
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: smart_furniture
+      DB_USERNAME: smart
+      DB_PASSWORD: smart-furniture-db
+      QUEUE_CONNECTION: database
+      AI_ENGINE_PYTHON: python3
+      RENDER_PYTHON: /opt/blender-venv/bin/python
+      KIRI_API_KEY: ${KIRI_API_KEY:-}
+      SCAN_PROVIDER: ${SCAN_PROVIDER:-kiri}
+    volumes:
+      - storage:/srv/app/backend/storage
+
+  worker:
+    image: smart-furniture
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      <<: *env
+      ROLE: worker
+    command: ["php", "artisan", "queue:work", "--timeout=1800", "--tries=1"]
+    volumes:
+      - storage:/srv/app/backend/storage
+
+volumes:
+  db:
+  storage:
