@@ -2,6 +2,15 @@
 
 يلزمك حاسوب (ويندوز أو ماك أو لينكس) يشغّل الخادم، وهاتف أندرويد على **نفس شبكة الويفي**.
 
+## 0. على سيرفر VPS (أوبونتو)
+
+```bash
+tar xzf smart-furniture.tar.gz && cd smart-furniture
+bash docker/deploy-vps.sh
+```
+
+السكريبت يثبّت Docker إذا ما كانش موجود، ويختار port فارغ (8088 أو غيره) بلا ما يمس المشاريع الأخرى اللي في السيرفر، ويكتب في الآخر العنوان اللي تحطو في التطبيق. باش تفعّل سكان المنتجات: `KIRI_API_KEY=kiri_... bash docker/deploy-vps.sh`.
+
 ## 1. تشغيل الخادم على الحاسوب
 
 1. ثبّت **Docker Desktop** من https://www.docker.com/products/docker-desktop/ وشغّله.
