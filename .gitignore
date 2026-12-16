@@ -19,3 +19,4 @@ unity-3d/[Bb]uild/
 unity-3d/[Ll]ogs/
 docker/.test-ca.crt
 dist/
+docker/.test-composer
