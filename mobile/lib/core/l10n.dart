@@ -9,6 +9,7 @@ class L10n {
 
   static const Map<String, Map<String, String>> strings = {
     'ar': {
+      'answerQuestions': 'أنشئ النموذج بالإجابة على أسئلة', 'fixAnswers': 'صحّح الأجوبة وأعد البناء',
       'engineAi': 'سريع بالذكاء الاصطناعي', 'engineAiBody': '3 إلى 6 صور، النموذج جاهز في دقيقة. شكل قريب جدًا من القطعة.', 'engineScan': 'سكان دقيق', 'engineScanBody': '20 صورة أو أكثر، أو فيديو. نسخة مطابقة للقطعة (KIRI).', 'minPhotosAi': '3 صور على الأقل: أمام، جانب، وزاوية', 'aiReading': 'ما فهمه الذكاء الاصطناعي من الصور', 'aiConfidence': 'الثقة',
       'server': 'عنوان الخادم', 'serverHelp': 'عنوان الحاسوب أو الخادم الذي يشغّل المنصة، مثال: http://192.168.1.20:8000', 'serverUnreachable': 'تعذر الاتصال بهذا الخادم. تحقق من العنوان ومن أن الهاتف على نفس الشبكة.', 'serverDefault': 'العنوان الافتراضي',
       'merchant_role': 'التاجر', 'newRequests': 'طلبات جديدة', 'all3d': 'كلها بالـ 3D', 'publishedProducts': 'منتجات منشورة', 'scanNewTitle': 'صوّر منتجًا جديدًا', 'startScan': 'ابدأ السكان', 'latestRequests': 'آخر الطلبات', 'noRequestsYet': 'لا توجد طلبات بعد',
@@ -68,6 +69,7 @@ class L10n {
       'minPhotos': 'يلزم 20 صورة على الأقل', 'picked': 'تم الاختيار', 'upload': 'رفع', 'uploading': 'جارٍ الرفع...',
     },
     'fr': {
+      'answerQuestions': 'Créer le modèle en répondant à des questions', 'fixAnswers': 'Corriger les réponses et reconstruire',
       'engineAi': 'Rapide par IA', 'engineAiBody': '3 à 6 photos, modèle prêt en une minute. Forme très proche du meuble.', 'engineScan': 'Scan précis', 'engineScanBody': '20 photos ou plus, ou une vidéo. Copie exacte du meuble (KIRI).', 'minPhotosAi': '3 photos minimum : face, côté et trois-quarts', 'aiReading': 'Ce que l’IA a compris des photos', 'aiConfidence': 'Confiance',
       'server': 'Adresse du serveur', 'serverHelp': 'Adresse de l’ordinateur ou du serveur qui fait tourner la plateforme, ex. http://192.168.1.20:8000', 'serverUnreachable': 'Serveur injoignable. Vérifiez l’adresse et que le téléphone est sur le même réseau.', 'serverDefault': 'Adresse par défaut',
       'merchant_role': 'Marchand', 'newRequests': 'Nouvelles demandes', 'all3d': 'tous en 3D', 'publishedProducts': 'Produits publiés', 'scanNewTitle': 'Photographiez un nouveau produit', 'startScan': 'Lancer le scan', 'latestRequests': 'Dernières demandes', 'noRequestsYet': 'Aucune demande pour l’instant',
@@ -127,6 +129,7 @@ class L10n {
       'minPhotos': 'Il faut au moins 20 photos', 'picked': 'Sélectionné', 'upload': 'Envoyer', 'uploading': 'Envoi...',
     },
     'en': {
+      'answerQuestions': 'Build the model by answering questions', 'fixAnswers': 'Fix the answers and rebuild',
       'engineAi': 'Fast with AI', 'engineAiBody': '3 to 6 photos, model ready in a minute. A very close shape.', 'engineScan': 'Precise scan', 'engineScanBody': '20+ photos, or a video. An exact copy of the piece (KIRI).', 'minPhotosAi': 'At least 3 photos: front, side and three-quarter', 'aiReading': 'What the AI read from the photos', 'aiConfidence': 'Confidence',
       'server': 'Server address', 'serverHelp': 'Address of the computer or server running the platform, e.g. http://192.168.1.20:8000', 'serverUnreachable': 'Cannot reach this server. Check the address and that the phone is on the same network.', 'serverDefault': 'Default address',
       'merchant_role': 'Merchant', 'newRequests': 'New requests', 'all3d': 'all in 3D', 'publishedProducts': 'Published products', 'scanNewTitle': 'Photograph a new product', 'startScan': 'Start the scan', 'latestRequests': 'Latest requests', 'noRequestsYet': 'No requests yet',

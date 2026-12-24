@@ -87,6 +87,7 @@ Route::prefix('v1')->group(function () {
         Route::whereNumber('scan')->prefix('scans/{scan}')->group(function () {
             Route::get('status', [ScanController::class, 'show']);
             Route::post('adjust', [ScanController::class, 'adjust']);
+            Route::post('spec', [ScanController::class, 'describe']);
             Route::post('approve', [ScanController::class, 'approve']);
             Route::post('reject', [ScanController::class, 'reject']);
         });

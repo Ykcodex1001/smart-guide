@@ -194,7 +194,7 @@ class ScanTest extends TestCase
         $this->getJson("/api/v1/merchant/scans/{$scan->id}/status")
             ->assertJsonPath('data.status', 'review')
             ->assertJsonPath('data.can_approve', true)
-            ->assertJsonPath('data.ai.shape', 'channel')
+            ->assertJsonPath('data.ai.spec.shape', 'channel')
             ->assertJsonPath('data.ai.summary', 'Lit à tête capitonnée en velours beige.');
         $calls = app(ScanPipeline::class)->describeCalls;
         $this->assertCount(1, $calls);
@@ -203,6 +203,57 @@ class ScanTest extends TestCase
 
         $this->postJson("/api/v1/merchant/scans/{$scan->id}/approve")->assertOk();
         $this->assertNotNull($this->product->fresh()->model_3d_url);
+    }
+
+    private function answers(array $override = []): array
+    {
+        return ['spec' => array_merge([
+            'shape' => 'channel', 'count' => 9, 'rows' => 1, 'main_material' => 'velvet', 'main_color' => '#1E5C58',
+            'secondary_material' => 'velvet', 'secondary_color' => '#1e5c58', 'legs' => 'none', 'handles' => 'none',
+        ], $override)];
+    }
+
+    public function test_questionnaire_builds_a_model_without_photos(): void
+    {
+        $this->fakePipeline();
+        $beds = \App\Models\Category::firstOrCreate(['slug' => 'beds'], ['name' => 'beds', 'name_translations' => ['en' => 'beds', 'fr' => 'beds', 'ar' => 'beds']]);
+        $this->product->update(['category_id' => $beds->id, 'length' => 180, 'width' => 218, 'height' => 120]);
+        config(['services.claude.key' => null]); // works without Claude
+
+        $res = $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", ['method' => 'form', ...$this->answers()])
+            ->assertAccepted()->assertJsonPath('data.provider', 'form');
+        $this->getJson('/api/v1/merchant/scans/'.$res->json('data.id').'/status')
+            ->assertJsonPath('data.status', 'review')
+            ->assertJsonPath('data.ai.spec.type', 'bed')
+            ->assertJsonPath('data.ai.spec.count', 9)
+            ->assertJsonPath('data.ai.spec.main_color', '#1e5c58')
+            ->assertJsonPath('data.ai.edited_by_merchant', true);
+
+        // Wrong answers are refused.
+        $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", ['method' => 'form', ...$this->answers(['legs' => 'chrome', 'count' => 40])])
+            ->assertUnprocessable()->assertJsonValidationErrors(['spec.legs', 'spec.count']);
+    }
+
+    public function test_merchant_corrects_claudes_reading_and_the_model_is_rebuilt(): void
+    {
+        $this->fakePipeline();
+        config(['services.claude.key' => 'sk-test']);
+        $beds = \App\Models\Category::firstOrCreate(['slug' => 'beds'], ['name' => 'beds', 'name_translations' => ['en' => 'beds', 'fr' => 'beds', 'ar' => 'beds']]);
+        $this->product->update(['category_id' => $beds->id, 'length' => 180, 'width' => 218, 'height' => 130]);
+        $id = $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", ['method' => 'photos', 'engine' => 'claude', 'photos' => $this->photos(3)])->json('data.id');
+
+        // Claude read 7 channels in beige; the merchant says 9, in emerald.
+        $this->postJson("/api/v1/merchant/scans/$id/spec", $this->answers())->assertAccepted();
+        $this->getJson("/api/v1/merchant/scans/$id/status")
+            ->assertJsonPath('data.status', 'review')
+            ->assertJsonPath('data.ai.spec.count', 9)
+            ->assertJsonPath('data.ai.spec.main_color', '#1e5c58')
+            ->assertJsonPath('data.ai.summary', 'Lit à tête capitonnée en velours beige.') // Claude's text kept
+            ->assertJsonPath('data.ai.edited_by_merchant', true);
+
+        // A KIRI scan has no questionnaire.
+        $kiri = $this->product->scanJobs()->create(['method' => 'photos', 'provider' => 'kiri', 'status' => 'review', 'work_dir' => 'scans/x']);
+        $this->postJson("/api/v1/merchant/scans/{$kiri->id}/spec", $this->answers())->assertConflict();
     }
 
     public function test_photo_to_3d_rules(): void

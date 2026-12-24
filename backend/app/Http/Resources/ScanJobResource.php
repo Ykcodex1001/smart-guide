@@ -32,13 +32,12 @@ class ScanJobResource extends JsonResource
                 'advice' => collect($quality['advice'] ?? [])->map(fn ($a) => ['code' => $a, 'message' => __('api.scan.advice.'.$a)]),
             ] : null,
             // Photo -> 3D: what Claude read from the photos, for the merchant to check.
-            'ai' => $this->provider === 'claude' && $this->ai_spec ? [
+            // Photo -> 3D / questionnaire: the description the model was built from (prefills the questionnaire).
+            'ai' => in_array($this->provider, ['claude', 'form'], true) && $this->ai_spec ? [
                 'summary' => $this->ai_spec['summary'] ?? null,
-                'type' => $this->ai_spec['type'] ?? null,
-                'shape' => $this->ai_spec['shape'] ?? null,
-                'main_material' => $this->ai_spec['main_material'] ?? null,
-                'main_color' => $this->ai_spec['main_color'] ?? null,
                 'confidence' => $this->ai_spec['confidence'] ?? null,
+                'edited_by_merchant' => (bool) ($this->ai_spec['edited_by_merchant'] ?? false),
+                'spec' => collect($this->ai_spec)->only(['type', ...\App\Support\FurnitureSpec::FIELDS])->all(),
             ] : null,
             'failure_reason' => $this->failure_reason,
             'failure_message' => $this->failure_reason ? __('api.scan.failure.'.str($this->failure_reason)->before(':')) : null,

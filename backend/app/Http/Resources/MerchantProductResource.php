@@ -12,6 +12,8 @@ class MerchantProductResource extends ProductResource
         return [
             ...parent::toArray($request),
             'category_id' => $this->category_id,
+            'category_slug' => $this->category?->slug,
+            'builder_type' => \App\Support\FurnitureSpec::typeFor($this->category?->slug), // null: no questionnaire / AI model for this category
             'scan_status' => $this->scan_status,
             'is_published' => $this->is_published,
             'show_stock' => $this->show_stock,

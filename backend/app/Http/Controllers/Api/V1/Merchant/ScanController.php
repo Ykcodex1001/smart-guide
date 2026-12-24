@@ -6,10 +6,12 @@ use App\Http\Controllers\Api\V1\Merchant\Concerns\OwnsProducts;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MerchantProductResource;
 use App\Http\Resources\ScanJobResource;
+use App\Jobs\BuildScanModel;
 use App\Jobs\FinishScan;
 use App\Jobs\ProcessScan;
 use App\Models\ScanJob;
 use App\Services\KiriEngine;
+use App\Support\FurnitureSpec;
 use App\Support\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,12 +33,12 @@ class ScanController extends Controller
 
     public const CORRECTIONS = ['flip', 'turn', 'tip_forward', 'tip_side', 'front_back'];
 
-    /** Categories the furniture builder can make (scan-processing/scanpipe/describe.py). */
-    public const CLAUDE_CATEGORIES = ['sofas', 'armchairs', 'beds', 'wardrobes', 'nightstands', 'dressers', 'buffets', 'tv-units', 'desks', 'dining-tables', 'coffee-tables', 'shelves'];
-
     public function store(Request $request, int $product, KiriEngine $kiri): JsonResponse
     {
         $product = $this->ownProduct($request, $product);
+        if ($request->input('method') === 'form') {
+            return $this->fromQuestionnaire($request, $product);
+        }
         $data = $request->validate([
             'method' => ['required', Rule::in(['photos', 'video'])],
             // kiri: photogrammetry, an exact copy (20-300 photos); claude: photo -> 3D from a few photos.
@@ -59,7 +61,7 @@ class ScanController extends Controller
         if (($data['engine'] ?? null) === 'claude') {
             abort_if($data['method'] !== 'photos', 422, __('api.scan.claude_photos_only'));
             abort_unless(config('services.claude.key'), 422, __('api.scan.failure.claude_not_configured'));
-            abort_unless(in_array($product->category?->slug, self::CLAUDE_CATEGORIES, true), 422, __('api.scan.failure.unsupported_category'));
+            abort_unless(FurnitureSpec::typeFor($product->category?->slug), 422, __('api.scan.failure.unsupported_category'));
             $provider = 'claude';
         } else {
             $provider = config('services.scan.provider');
@@ -97,6 +99,53 @@ class ScanController extends Controller
     }
 
     /** Re-orient the preview (e.g. upside down, front facing backwards). */
+    /**
+     * The merchant's questionnaire, without photos: shape, counts, materials,
+     * colors, legs and handles. The model is built from the answers.
+     */
+    private function fromQuestionnaire(Request $request, $product): JsonResponse
+    {
+        $type = FurnitureSpec::typeFor($product->category?->slug);
+        abort_unless($type, 422, __('api.scan.failure.unsupported_category'));
+        $data = $request->validate(FurnitureSpec::rules('spec.'));
+        abort_if($product->scanJobs()->whereIn('status', ScanJob::ACTIVE)->exists(), 409, __('api.scan.already_running'));
+
+        $scan = $product->scanJobs()->create([
+            'method' => 'form',
+            'provider' => 'form',
+            'work_dir' => "scans/{$product->id}/".Str::uuid(),
+            'ai_spec' => FurnitureSpec::fromAnswers($data['spec'], $type),
+            'submitted_at' => now(),
+        ]);
+        $product->syncScanStatus();
+        BuildScanModel::dispatch($scan);
+
+        return (new ScanJobResource($scan->fresh()))->response()->setStatusCode(202);
+    }
+
+    /**
+     * Correct the description (Claude's reading or earlier answers) in the
+     * questionnaire and rebuild the model from it.
+     */
+    public function describe(Request $request, int $scan): JsonResponse
+    {
+        $scan = $this->ownScan($request, $scan);
+        abort_unless(in_array($scan->provider, ['claude', 'form'], true), 409, __('api.scan.not_editable'));
+        abort_if(in_array($scan->status, ScanJob::ACTIVE, true) || $scan->status === 'approved', 409, __('api.scan.not_editable'));
+        $type = FurnitureSpec::typeFor($scan->product->category?->slug);
+        abort_unless($type, 422, __('api.scan.failure.unsupported_category'));
+        $data = $request->validate(FurnitureSpec::rules('spec.'));
+
+        $scan->update([
+            'ai_spec' => FurnitureSpec::fromAnswers($data['spec'], $type, $scan->ai_spec),
+            'failure_reason' => null,
+            'completed_at' => null,
+        ]);
+        BuildScanModel::dispatch($scan);
+
+        return (new ScanJobResource($scan->fresh()))->response()->setStatusCode(202);
+    }
+
     public function adjust(Request $request, int $scan): JsonResponse
     {
         $scan = $this->ownScan($request, $scan);

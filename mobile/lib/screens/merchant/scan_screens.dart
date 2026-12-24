@@ -14,6 +14,7 @@ import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/glass.dart';
 import '../../widgets/view3d/view3d.dart';
+import 'spec_form_screen.dart';
 
 /// Capture photos (20+) or a walk-around video of the product and upload them.
 class ScanCaptureScreen extends StatefulWidget {
@@ -626,6 +627,35 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                                 color: AppColors.ink2,
                                 height: 1.5,
                               ),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton.icon(
+                              key: const Key('spec-edit'),
+                              onPressed:
+                                  _busy || scan['ai']['spec']?['type'] == null
+                                  ? null
+                                  : () async {
+                                      final spec = Map<String, dynamic>.from(
+                                        scan['ai']['spec'],
+                                      );
+                                      final res = await Navigator.of(context)
+                                          .push<Map<String, dynamic>>(
+                                            MaterialPageRoute(
+                                              builder: (_) => SpecFormScreen(
+                                                productId: scan['product_id'],
+                                                type: spec['type'],
+                                                scanId: scan['id'],
+                                                initial: spec,
+                                              ),
+                                            ),
+                                          );
+                                      if (res != null) _poll();
+                                    },
+                              icon: const Icon(
+                                PhosphorIconsRegular.pencilSimple,
+                                size: 18,
+                              ),
+                              label: Text(context.t('fixAnswers')),
                             ),
                           ],
                         ),

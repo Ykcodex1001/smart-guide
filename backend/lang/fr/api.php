@@ -32,6 +32,7 @@ return [
     'scan' => [
         'upload_truncated' => 'Seulement :received photos reçues sur :sent. Réessayez ; si cela se répète, le serveur limite le nombre de photos (max_file_uploads).',
         'claude_photos_only' => 'Le modèle par IA se fait avec des photos (pas une vidéo).',
+        'not_editable' => 'Cette description ne peut pas être modifiée maintenant.',
         'already_running' => 'Un scan de ce produit est déjà en cours.',
         'not_in_review' => 'Ce scan n’attend pas de validation.',
         'wrong_size' => 'Le modèle scanné ne correspond pas aux dimensions du produit. Vérifiez les dimensions, corrigez l’orientation ou refaites le scan.',

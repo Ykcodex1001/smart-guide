@@ -32,6 +32,7 @@ return [
     'scan' => [
         'upload_truncated' => 'Only :received of :sent photos arrived. Try again; if it happens again, the server limits the number of photos (max_file_uploads).',
         'claude_photos_only' => 'The AI model is made from photos (not a video).',
+        'not_editable' => 'This description cannot be edited now.',
         'already_running' => 'A scan of this product is already being processed.',
         'not_in_review' => 'This scan is not waiting for review.',
         'wrong_size' => 'The scanned model does not match the product dimensions. Check the dimensions, fix the orientation, or scan again.',

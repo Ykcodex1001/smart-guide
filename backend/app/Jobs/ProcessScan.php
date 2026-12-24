@@ -94,15 +94,7 @@ class ProcessScan implements ShouldQueue
             return;
         }
         $scan->update(['ai_spec' => $described['spec'] + ['model' => $described['model'] ?? null, 'usage' => $described['usage'] ?? null]]);
-
-        $built = $pipeline->build($scan->path('spec.json'), $dims, $scan->path('raw.glb'));
-        if (! ($built['ok'] ?? false) || ! is_file($scan->path('raw.glb'))) {
-            $scan->fail($built['error'] ?? 'build_failed');
-
-            return;
-        }
-        $scan->update(['raw_model_path' => $scan->work_dir.'/raw.glb']);
-        FinishScan::dispatchSync($scan);
+        BuildScanModel::dispatchSync($scan);
     }
 
     /** Keep at most $max images, evenly spread over the capture. */
