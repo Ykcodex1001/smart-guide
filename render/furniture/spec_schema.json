@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "description": "What a piece of furniture looks like, read from its photos, for the parametric 3D builder (render/furniture/build.py). Dimensions are not part of it: the merchant's measured dimensions are used.",
+  "properties": {
+    "matches_category": {
+      "type": "boolean",
+      "description": "true if the photos show one piece of the stated category; false if they show something else, several unrelated pieces, or no furniture."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["sofa", "armchair", "bed", "wardrobe", "nightstand", "dresser", "sideboard", "tv_unit", "desk", "dining_table", "coffee_table", "shelf", "vanity"]
+    },
+    "shape": {
+      "type": "string",
+      "description": "sofa/armchair: boxy (straight lines, separate cushions) or rounded (soft curved volumes). bed: panel (plain headboard), channel (vertical stitched channels), cloud (puffy rounded rolls). tables: rect, oval, round, nesting (two nested round tables). sideboard/tv_unit: fluted (vertical slats) or plain doors. Others: plain.",
+      "enum": ["boxy", "rounded", "panel", "channel", "cloud", "rect", "oval", "round", "nesting", "fluted", "plain"]
+    },
+    "count": {
+      "type": "integer",
+      "description": "The main repeated element, 1-12: seat cushions (sofa), headboard channels (channel bed), doors (wardrobe, sideboard, tv unit), drawer columns (dresser), shelf columns (shelf). 1 when not applicable."
+    },
+    "rows": {
+      "type": "integer",
+      "description": "Drawer rows (nightstand, dresser, desk, vanity) or shelf rows, 1-8. 1 when not applicable."
+    },
+    "main_material": {
+      "type": "string",
+      "description": "Material of the largest visible surface.",
+      "enum": ["boucle", "linen", "velvet", "leather", "cotton", "oak", "light_oak", "walnut", "lacquer", "marble"]
+    },
+    "main_color": {
+      "type": "string",
+      "description": "Average real color of the main material as #rrggbb, judged under neutral light (ignore shadows and highlights)."
+    },
+    "secondary_material": {
+      "type": "string",
+      "description": "Second material (frame, top, base, drawer fronts). Same as main when there is only one.",
+      "enum": ["boucle", "linen", "velvet", "leather", "cotton", "oak", "light_oak", "walnut", "lacquer", "marble"]
+    },
+    "secondary_color": {
+      "type": "string",
+      "description": "#rrggbb of the secondary material."
+    },
+    "legs": {
+      "type": "string",
+      "enum": ["none", "wood_tapered", "wood_block", "metal_black", "metal_gold", "plinth"]
+    },
+    "handles": {
+      "type": "string",
+      "enum": ["none", "bar_black", "bar_gold", "bar_wood", "knob_gold", "knob_black"]
+    },
+    "summary": {
+      "type": "string",
+      "description": "One short sentence in French describing the piece (shape, materials, colors), for the merchant to check."
+    },
+    "confidence": {
+      "type": "number",
+      "description": "0 to 1: how sure you are this description lets someone rebuild the piece recognizably."
+    }
+  },
+  "required": ["matches_category", "type", "shape", "count", "rows", "main_material", "main_color", "secondary_material", "secondary_color", "legs", "handles", "summary", "confidence"],
+  "additionalProperties": false
+}

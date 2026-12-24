@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs Smart Furniture on an Ubuntu/Debian server with Docker, alongside
 # anything already running there: its own Docker project, database and port.
-#   bash docker/deploy-vps.sh            (KIRI_API_KEY=... bash docker/deploy-vps.sh to enable product scans)
+#   bash docker/deploy-vps.sh
+#   ANTHROPIC_API_KEY=... KIRI_API_KEY=... bash docker/deploy-vps.sh   (photo -> 3D with Claude, exact scans with KIRI)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PROJECT=smart-furniture
@@ -26,6 +27,7 @@ echo "== Port $APP_PORT, address http://$IP:$APP_PORT"
   echo "APP_PORT=$APP_PORT"
   echo "APP_URL=http://$IP:$APP_PORT"
   echo "KIRI_API_KEY=${KIRI_API_KEY:-$(grep -s '^KIRI_API_KEY=' .env | cut -d= -f2-)}"
+  echo "ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-$(grep -s '^ANTHROPIC_API_KEY=' .env | cut -d= -f2-)}"
 } > .env.tmp && mv .env.tmp .env
 
 echo "== Building and starting (first time: 10-30 minutes)"

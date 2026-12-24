@@ -43,6 +43,7 @@ services:
       AI_ENGINE_PYTHON: python3
       RENDER_PYTHON: /opt/blender-venv/bin/python
       KIRI_API_KEY: ${KIRI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}   # photo -> 3D with Claude
       SCAN_PROVIDER: ${SCAN_PROVIDER:-kiri}
     volumes:
       - storage:/srv/app/backend/storage

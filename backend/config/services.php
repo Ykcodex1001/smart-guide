@@ -42,6 +42,15 @@ return [
         'timeout' => (int) env('AI_ENGINE_TIMEOUT', 30),
     ],
 
+    // Photo -> 3D: Claude reads a few photos of the piece, the furniture builder
+    // (render/furniture/build.py, Blender) makes the model at the real size.
+    'claude' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('CLAUDE_3D_MODEL', 'claude-opus-5-6'),
+        'min_photos' => 2,
+        'max_photos' => 8,
+    ],
+
     // Photorealistic renders of designs (Blender as a Python module, Cycles on CPU).
     'render' => [
         'python' => env('RENDER_PYTHON', '/opt/blender-venv/bin/python'),

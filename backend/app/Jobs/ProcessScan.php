@@ -30,7 +30,8 @@ class ProcessScan implements ShouldQueue
         $scan->product->syncScanStatus();
 
         $inputs = glob($scan->path('uploads/*')) ?: [];
-        $report = $pipeline->prepare($inputs, $scan->path());
+        $ai = $scan->provider === 'claude';
+        $report = $pipeline->prepare($inputs, $scan->path(), $ai ? config('services.claude.min_photos') : null);
         $scan->update(['quality_report' => collect($report)->except(['images', 'rejected_images'])->all()]);
 
         if (! ($report['ok'] ?? false)) {
@@ -42,6 +43,12 @@ class ProcessScan implements ShouldQueue
 
         $images = glob($scan->path('images/*')) ?: [];
         sort($images);
+
+        if ($ai) {
+            $this->fromPhotos($scan, $images, $pipeline);
+
+            return;
+        }
 
         if ($scan->provider === 'kiri') {
             $images = $this->spread($images, KiriEngine::MAX_IMAGES);
@@ -63,6 +70,37 @@ class ProcessScan implements ShouldQueue
             return;
         }
         rename($scan->path('product.glb'), $scan->path('raw.glb'));
+        $scan->update(['raw_model_path' => $scan->work_dir.'/raw.glb']);
+        FinishScan::dispatchSync($scan);
+    }
+
+    /**
+     * Photo -> 3D: Claude describes the piece from a few photos, the builder
+     * makes it at the product's real dimensions, then the usual finishing and
+     * merchant review run on it.
+     */
+    private function fromPhotos(ScanJob $scan, array $images, ScanPipeline $pipeline): void
+    {
+        $p = $scan->product()->with('category')->first();
+        $dims = [(float) $p->length, (float) $p->width, (float) $p->height];
+        $scan->update(['status' => 'reconstructing', 'submitted_at' => now()]);
+        $scan->product->syncScanStatus();
+
+        $described = $pipeline->describe($images, (string) $p->category?->slug, (string) $p->name, $dims, $scan->path('spec.json'));
+        if (! ($described['ok'] ?? false)) {
+            $scan->update(['ai_spec' => $described['spec'] ?? null]);
+            $scan->fail($described['error'] ?? 'claude_error');
+
+            return;
+        }
+        $scan->update(['ai_spec' => $described['spec'] + ['model' => $described['model'] ?? null, 'usage' => $described['usage'] ?? null]]);
+
+        $built = $pipeline->build($scan->path('spec.json'), $dims, $scan->path('raw.glb'));
+        if (! ($built['ok'] ?? false) || ! is_file($scan->path('raw.glb'))) {
+            $scan->fail($built['error'] ?? 'build_failed');
+
+            return;
+        }
         $scan->update(['raw_model_path' => $scan->work_dir.'/raw.glb']);
         FinishScan::dispatchSync($scan);
     }

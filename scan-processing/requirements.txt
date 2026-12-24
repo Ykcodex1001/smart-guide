@@ -6,3 +6,5 @@ pycolmap>=3.11
 trimesh>=4.0
 fast-simplification>=0.1
 scipy>=1.10
+# Photo -> 3D description with Claude (scanpipe/describe.py)
+anthropic>=1.0

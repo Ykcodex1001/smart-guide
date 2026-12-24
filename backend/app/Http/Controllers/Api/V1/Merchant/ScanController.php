@@ -31,12 +31,17 @@ class ScanController extends Controller
 
     public const CORRECTIONS = ['flip', 'turn', 'tip_forward', 'tip_side', 'front_back'];
 
+    /** Categories the furniture builder can make (scan-processing/scanpipe/describe.py). */
+    public const CLAUDE_CATEGORIES = ['sofas', 'armchairs', 'beds', 'wardrobes', 'nightstands', 'dressers', 'buffets', 'tv-units', 'desks', 'dining-tables', 'coffee-tables', 'shelves'];
+
     public function store(Request $request, int $product, KiriEngine $kiri): JsonResponse
     {
         $product = $this->ownProduct($request, $product);
         $data = $request->validate([
             'method' => ['required', Rule::in(['photos', 'video'])],
-            'photos' => ['required_if:method,photos', 'array', 'min:'.KiriEngine::MIN_IMAGES, 'max:'.KiriEngine::MAX_IMAGES],
+            // kiri: photogrammetry, an exact copy (20-300 photos); claude: photo -> 3D from a few photos.
+            'engine' => ['nullable', Rule::in(['kiri', 'claude'])],
+            'photos' => ['required_if:method,photos', 'array', 'min:'.($request->input('engine') === 'claude' ? config('services.claude.min_photos') : KiriEngine::MIN_IMAGES), 'max:'.KiriEngine::MAX_IMAGES],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
             'video' => ['required_if:method,video', 'file', 'mimetypes:video/mp4,video/quicktime,video/x-m4v,video/webm', 'max:512000'],
             // How many photos the app sent: PHP silently drops files above its
@@ -51,9 +56,16 @@ class ScanController extends Controller
 
         abort_if($product->scanJobs()->whereIn('status', ScanJob::ACTIVE)->exists(), 409, __('api.scan.already_running'));
 
-        $provider = config('services.scan.provider');
-        if ($provider === 'kiri' && ! $kiri->configured()) {
-            $provider = 'local';
+        if (($data['engine'] ?? null) === 'claude') {
+            abort_if($data['method'] !== 'photos', 422, __('api.scan.claude_photos_only'));
+            abort_unless(config('services.claude.key'), 422, __('api.scan.failure.claude_not_configured'));
+            abort_unless(in_array($product->category?->slug, self::CLAUDE_CATEGORIES, true), 422, __('api.scan.failure.unsupported_category'));
+            $provider = 'claude';
+        } else {
+            $provider = config('services.scan.provider');
+            if ($provider === 'kiri' && ! $kiri->configured()) {
+                $provider = 'local';
+            }
         }
 
         $scan = $product->scanJobs()->create([

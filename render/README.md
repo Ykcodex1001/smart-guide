@@ -17,3 +17,14 @@ python3.11 -m venv /opt/blender-venv && /opt/blender-venv/bin/pip install bpy==5
 `scene.json` is built by `App\Services\DesignRenderer` (format at the top of
 the script). `assets/` holds the CC0 materials (parquet, plaster, sky) from
 Poly Haven, see `assets/CREDITS.md`.
+
+## Furniture builder (photo -> 3D)
+
+`furniture/build.py spec.json L W H out.glb` (cm) builds a piece from a
+description that follows `furniture/spec_schema.json`: 13 types (beds with
+panel/channel/cloud headboards, boxy or rounded sofas and armchairs,
+wardrobes, nightstands, dressers, sideboards and TV units, desks, dining and
+coffee tables, shelves, vanities), materials from `assets/materials` (CC0)
+recolored with the measured colors, and the exact bounding box L x W x H.
+The description comes from Claude (`scan-processing/scanpipe/describe.py`),
+which reads 2-8 photos of the product.

@@ -56,7 +56,7 @@ def extract_frames(video: Path, out_dir: Path, target: int = TARGET_FRAMES) -> l
     return frames
 
 
-def prepare(inputs: list[Path], out_dir: Path) -> dict:
+def prepare(inputs: list[Path], out_dir: Path, min_images: int | None = None) -> dict:
     """Validate the capture and write the kept images to out_dir/images."""
     images_dir = out_dir / "images"
     images_dir.mkdir(parents=True, exist_ok=True)
@@ -99,7 +99,8 @@ def prepare(inputs: list[Path], out_dir: Path) -> dict:
         for reason in r["reasons"]:
             reasons_count[reason] = reasons_count.get(reason, 0) + 1
 
-    enough = len(kept) >= quality.MIN_IMAGES
+    need = quality.MIN_IMAGES if min_images is None else min_images
+    enough = len(kept) >= need
     advice = []
     if not enough:
         advice.append("capture_more_angles")
@@ -116,7 +117,7 @@ def prepare(inputs: list[Path], out_dir: Path) -> dict:
         "candidates": len(candidates),
         "kept": len(kept),
         "rejected": len(rejected),
-        "min_required": quality.MIN_IMAGES,
+        "min_required": need,
         "rejection_reasons": reasons_count,
         "advice": advice,
         "images": kept,

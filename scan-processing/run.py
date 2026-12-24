@@ -7,6 +7,8 @@
             run.py finish --src in.glb --dst out.glb --dims L W H [--correct flip turn ...]
   local     experimental CPU photogrammetry from <work_dir>/images
             run.py local --out <work_dir> --dims L W H
+  describe  furniture description from a few photos, with Claude (needs ANTHROPIC_API_KEY)
+            run.py describe --category beds --name "Lit" --dims L W H --out spec.json photo1.jpg [...]
   colors    wall and floor colors from room photos
             run.py colors photo1.jpg [photo2.jpg ...] [--walls north south ...]
 """
@@ -22,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 def cmd_prepare(args) -> dict:
     from scanpipe.prepare import prepare
 
-    return prepare(args.inputs, args.out)
+    return prepare(args.inputs, args.out, min_images=args.min_images)
 
 
 def cmd_finish(args) -> dict:
@@ -43,6 +45,15 @@ def cmd_local(args) -> dict:
     return {"ok": out["calibration"]["within_tolerance"], **out}
 
 
+def cmd_describe(args) -> dict:
+    from scanpipe.describe import describe
+
+    result = describe([str(p) for p in args.photos], args.category, args.name, tuple(args.dims))
+    if result.get("ok"):
+        args.out.write_text(json.dumps(result["spec"]))
+    return result
+
+
 def cmd_colors(args) -> dict:
     from scanpipe.room_colors import room_colors
 
@@ -58,6 +69,7 @@ def main() -> int:
 
     p = sub.add_parser("prepare")
     p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--min-images", type=int, default=None)
     p.add_argument("inputs", nargs="+", type=Path)
     p.set_defaults(func=cmd_prepare)
 
@@ -72,6 +84,14 @@ def main() -> int:
     lo.add_argument("--out", required=True, type=Path)
     lo.add_argument("--dims", required=True, nargs=3, type=float, metavar=("L", "W", "H"))
     lo.set_defaults(func=cmd_local)
+
+    d = sub.add_parser("describe")
+    d.add_argument("--category", required=True)
+    d.add_argument("--name", default="")
+    d.add_argument("--dims", required=True, nargs=3, type=float, metavar=("L", "W", "H"))
+    d.add_argument("--out", required=True, type=Path)
+    d.add_argument("photos", nargs="+", type=Path)
+    d.set_defaults(func=cmd_describe)
 
     c = sub.add_parser("colors")
     c.add_argument("photos", nargs="+", type=Path)

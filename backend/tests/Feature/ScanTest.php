@@ -55,7 +55,9 @@ class ScanTest extends TestCase
 
             public function __construct(private bool $captureOk, private bool $within) {}
 
-            public function prepare(array $inputs, string $workDir): array
+            public array $describeCalls = [];
+
+            public function prepare(array $inputs, string $workDir, ?int $minImages = null): array
             {
                 File::ensureDirectoryExists("$workDir/images");
                 foreach ($inputs as $i => $in) {
@@ -65,6 +67,24 @@ class ScanTest extends TestCase
                 return $this->captureOk
                     ? ['ok' => true, 'kept' => count($inputs), 'rejected' => 0, 'min_required' => 20, 'advice' => []]
                     : ['ok' => false, 'kept' => 3, 'rejected' => 17, 'min_required' => 20, 'rejection_reasons' => ['blurry' => 17], 'advice' => ['move_slower_or_hold_steady']];
+            }
+
+            public function describe(array $photos, string $category, string $name, array $dimsCm, string $specPath): array
+            {
+                $this->describeCalls[] = compact('photos', 'category', 'name', 'dimsCm');
+                $spec = ['type' => 'bed', 'shape' => 'channel', 'count' => 7, 'rows' => 1, 'main_material' => 'velvet', 'main_color' => '#cdbeaa',
+                    'secondary_material' => 'velvet', 'secondary_color' => '#cdbeaa', 'legs' => 'none', 'handles' => 'none',
+                    'summary' => 'Lit à tête capitonnée en velours beige.', 'confidence' => 0.86, 'matches_category' => true];
+                file_put_contents($specPath, json_encode($spec));
+
+                return ['ok' => true, 'spec' => $spec, 'model' => 'claude-opus-5-6', 'usage' => ['input_tokens' => 4200, 'output_tokens' => 380]];
+            }
+
+            public function build(string $specPath, array $dimsCm, string $out): array
+            {
+                file_put_contents($out, GlbBox::make($dimsCm[0] / 100, $dimsCm[1] / 100, $dimsCm[2] / 100));
+
+                return ['ok' => true, 'out' => $out];
             }
 
             public function finish(string $src, string $dst, array $dimsCm, array $corrections = []): array
@@ -156,6 +176,51 @@ class ScanTest extends TestCase
         Storage::disk(Media::DISK)->assertExists($product->model_3d_url);
         $this->assertSame('approved', $scan->fresh()->status);
         $this->assertDirectoryDoesNotExist($scan->path());
+    }
+
+    public function test_photo_to_3d_with_claude_needs_only_a_few_photos(): void
+    {
+        $this->fakePipeline();
+        config(['services.claude.key' => 'sk-test']);
+        $this->product->update(['category_id' => \App\Models\Category::firstOrCreate(['slug' => 'beds'], ['name' => 'beds', 'name_translations' => ['en' => 'beds', 'fr' => 'beds', 'ar' => 'beds']])->id, 'length' => 180, 'width' => 218, 'height' => 130]);
+        Http::fake(); // must not call KIRI
+
+        $res = $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", [
+            'method' => 'photos', 'engine' => 'claude', 'photos_count' => 4, 'photos' => $this->photos(4),
+        ])->assertAccepted()->assertJsonPath('data.provider', 'claude');
+
+        // Queue is synchronous in tests: describe -> build -> finish already ran.
+        $scan = ScanJob::findOrFail($res->json('data.id'));
+        $this->getJson("/api/v1/merchant/scans/{$scan->id}/status")
+            ->assertJsonPath('data.status', 'review')
+            ->assertJsonPath('data.can_approve', true)
+            ->assertJsonPath('data.ai.shape', 'channel')
+            ->assertJsonPath('data.ai.summary', 'Lit à tête capitonnée en velours beige.');
+        $calls = app(ScanPipeline::class)->describeCalls;
+        $this->assertCount(1, $calls);
+        $this->assertSame(['beds', [180.0, 218.0, 130.0]], [$calls[0]['category'], $calls[0]['dimsCm']]);
+        Http::assertNothingSent();
+
+        $this->postJson("/api/v1/merchant/scans/{$scan->id}/approve")->assertOk();
+        $this->assertNotNull($this->product->fresh()->model_3d_url);
+    }
+
+    public function test_photo_to_3d_rules(): void
+    {
+        $this->fakePipeline();
+        $beds = \App\Models\Category::firstOrCreate(['slug' => 'beds'], ['name' => 'beds', 'name_translations' => ['en' => 'beds', 'fr' => 'beds', 'ar' => 'beds']]);
+        $this->product->update(['category_id' => $beds->id]);
+        // No Claude key: clear message, nothing queued.
+        config(['services.claude.key' => null]);
+        $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", ['method' => 'photos', 'engine' => 'claude', 'photos' => $this->photos(3)], ['Accept-Language' => 'ar'])
+            ->assertUnprocessable()->assertJsonPath('message', 'خدمة الذكاء الاصطناعي غير مهيأة (مفتاح Claude).');
+        config(['services.claude.key' => 'sk-test']);
+        // One photo is not enough, even for the AI.
+        $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", ['method' => 'photos', 'engine' => 'claude', 'photos' => $this->photos(1)])->assertUnprocessable();
+        // A category the builder does not make.
+        $this->product->update(['category_id' => \App\Models\Category::firstOrCreate(['slug' => 'kitchen'], ['name' => 'kitchen', 'name_translations' => ['en' => 'kitchen', 'fr' => 'kitchen', 'ar' => 'kitchen']])->id]);
+        $this->postJson("/api/v1/merchant/products/{$this->product->id}/scan", ['method' => 'photos', 'engine' => 'claude', 'photos' => $this->photos(3)])->assertUnprocessable();
+        $this->assertSame(0, ScanJob::count());
     }
 
     public function test_bad_capture_is_stopped_before_using_cloud_credit(): void

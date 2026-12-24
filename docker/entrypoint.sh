@@ -7,7 +7,7 @@ if [ ! -f .env ]; then
   cp .env.example .env
 fi
 # Settings from docker-compose override .env.
-for var in APP_URL DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD QUEUE_CONNECTION KIRI_API_KEY SCAN_PROVIDER RENDER_PYTHON AI_ENGINE_PYTHON APP_LOCALE; do
+for var in APP_URL DB_CONNECTION DB_HOST DB_PORT DB_DATABASE DB_USERNAME DB_PASSWORD QUEUE_CONNECTION KIRI_API_KEY ANTHROPIC_API_KEY SCAN_PROVIDER RENDER_PYTHON AI_ENGINE_PYTHON APP_LOCALE; do
   eval "val=\${$var:-}"
   if [ -n "$val" ]; then
     if grep -q "^#\? *$var=" .env; then sed -i "s|^#\? *$var=.*|$var=$val|" .env; else echo "$var=$val" >> .env; fi

@@ -20,6 +20,7 @@ room is a real product uploaded by a registered merchant, at its real size.
 |---|---|
 | Accounts, roles (customer / merchant / admin), stores, catalog, 3 languages | done |
 | Product 3D: upload a GLB (checked against the product's dimensions, ±5%) | done |
+| **Photo → 3D with Claude**: 3-6 photos, Claude (vision, structured output) describes the piece and `render/furniture/build.py` builds it at the real dimensions with real materials; merchant review as for scans | done, needs `ANTHROPIC_API_KEY` |
 | Product scan: photos or video → 3D via the **KIRI Engine API**, auto-oriented and calibrated to the real dimensions, merchant review and approval | done, needs a `KIRI_API_KEY` |
 | Room scan — **iPhone/iPad with LiDAR**: Apple RoomPlan (walls, doors, windows) | done (needs a device test) |
 | Room scan — **Android**: ARCore measurement (floor corners, ceiling height, doors/windows on the walls, real wall/floor colors from the camera) | done (needs a device test) |

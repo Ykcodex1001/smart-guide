@@ -16,7 +16,7 @@ class ScanJob extends Model
 
     protected $fillable = [
         'method', 'status', 'provider', 'provider_task_id', 'provider_status', 'work_dir',
-        'quality_report', 'result_report', 'corrections', 'raw_model_path', 'preview_model_path',
+        'quality_report', 'ai_spec', 'result_report', 'corrections', 'raw_model_path', 'preview_model_path',
         'failure_reason', 'polls', 'submitted_at', 'completed_at',
     ];
 
@@ -24,6 +24,7 @@ class ScanJob extends Model
     {
         return [
             'quality_report' => 'array',
+            'ai_spec' => 'array',
             'result_report' => 'array',
             'corrections' => 'array',
             'submitted_at' => 'datetime',
